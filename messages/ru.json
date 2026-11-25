@@ -238,18 +238,18 @@
     "startTracking": "Начните отслеживать новое растение",
     "wishlist": "Список желаний",
     "addWishlist": "Добавить",
-    "searchPlaceholder": "Поиск по названию...",
+    "searchPlaceholder": "Найти по названию",
     "filters": "Фильтры",
     "allGenus": "Все роды",
     "genusSearchPlaceholder": "Поиск рода...",
     "emptyText": "Ничего не найдено",
     "clearFilters": "Сбросить фильтры",
-    "loading": "Загрузка...",
-    "emptyWishlist": "Список желаний пуст",
-    "emptyWishlistDescription": "Добавьте растения, которые хотите приобрести",
-    "addPlantButton": "Добавить растение",
-    "nothingFound": "Ничего не найдено",
-    "tryChangingQuery": "Попробуйте изменить запрос или фильтры",
+    "loading": "Загружаем…",
+    "emptyWishlist": "Здесь пока пусто",
+    "emptyWishlistDescription": "Записывайте растения, о которых мечтаете, — чтобы не забыть, когда они попадутся в магазине.",
+    "addPlantButton": "Добавить первое растение",
+    "nothingFound": "Ничего не нашлось",
+    "tryChangingQuery": "Попробуйте другой запрос или сбросьте фильтры",
     "clearFiltersButton": "Сбросить фильтры",
     "wishlistLoadError": "Ошибка загрузки списка желаний",
     "reorder": "Изменить порядок",
@@ -260,46 +260,46 @@
   },
   "AddWishlistModal": {
     "title": "Добавить в список желаний",
-    "description": "Выберите растение, которое хотите приобрести",
-    "noteLabel": "Заметка (необязательно)",
-    "notePlaceholder": "Где найти, особые пожелания...",
-    "photoLabel": "Фото растения (необязательно)",
+    "description": "Запомните растение, которое хочется завести",
+    "noteLabel": "Заметка",
+    "notePlaceholder": "Где видели, какой размер, цена…",
+    "photoLabel": "Фото",
     "invalidFileType": "Разрешены только изображения (JPG, JPEG, PNG, GIF, WebP)",
     "cancel": "Отмена",
     "submit": "Добавить",
-    "submitLoading": "Добавление...",
-    "success": "Растение добавлено в список желаний!",
-    "error": "Ошибка при добавлении в список желаний"
+    "submitLoading": "Добавляем…",
+    "success": "Добавили в список желаний",
+    "error": "Не получилось добавить — попробуйте ещё раз"
   },
   "EditWishlistModal": {
-    "title": "Редактировать список желаний",
-    "description": "Измените информацию о растении в списке желаний",
-    "noteLabel": "Заметка (необязательно)",
-    "notePlaceholder": "Где найти, особые пожелания...",
-    "photoLabel": "Фото растения (необязательно)",
+    "title": "Изменить растение в списке",
+    "description": "Поправьте сорт, заметку или фото",
+    "noteLabel": "Заметка",
+    "notePlaceholder": "Где видели, какой размер, цена…",
+    "photoLabel": "Фото",
     "invalidFileType": "Разрешены только изображения (JPG, JPEG, PNG, GIF, WebP)",
     "cancel": "Отмена",
     "submit": "Сохранить",
-    "submitLoading": "Сохранение...",
-    "success": "Список желаний обновлен!",
-    "error": "Ошибка при обновлении списка желаний"
+    "submitLoading": "Сохраняем…",
+    "success": "Сохранили изменения",
+    "error": "Не получилось сохранить — попробуйте ещё раз"
   },
   "WishlistCard": {
     "noName": "Без названия",
     "menuLabel": "Открыть меню",
     "info": "Информация",
-    "infoGenus": "Род растения",
+    "infoGenus": "Род",
     "infoVariety": "Сорт",
     "infoNote": "Заметка",
-    "noNote": "Заметка не добавлена",
+    "noNote": "Без заметки",
     "edit": "Редактировать",
-    "deleteTitle": "Удалить из списка желаний?",
-    "deleteDescription": "Вы уверены, что хотите удалить \"{name}\" из списка желаний? Это действие нельзя отменить.",
+    "deleteTitle": "Убрать из списка желаний?",
+    "deleteDescription": "«{name}» пропадёт из списка. Вернуть не получится.",
     "cancel": "Отмена",
     "delete": "Удалить",
-    "deleteLoading": "Удаление...",
-    "success": "Растение удалено из списка желаний",
-    "error": "Ошибка при удалении из списка желаний"
+    "deleteLoading": "Удаляем…",
+    "success": "Убрали из списка желаний",
+    "error": "Не получилось удалить — попробуйте ещё раз"
   },
   "PlantSelector": {
     "genusLabel": "Род растения",
@@ -315,13 +315,17 @@
     "varietyNoneAvailable": "Нет доступных сортов",
     "varietyEmptyText": "Ничего не найдено",
     "varietyCreateLabel": "Создать сорт",
-    "varietyLoadError": "Ошибка загрузки сортов растений"
+    "varietyLoadError": "Ошибка загрузки сортов растений",
+    "genusLabelShort": "Род",
+    "varietyLabelShort": "Сорт"
   },
   "FileInput": {
     "selectButton": "Выберите файл",
     "processing": "Обработка фото...",
     "removeButton": "Удалить",
-    "helperText": "Максимальный размер: {size}. Форматы: {formats}"
+    "helperText": "Максимальный размер: {size}. Форматы: {formats}",
+    "addPhoto": "Фото",
+    "replacePhoto": "Заменить фото"
   },
   "MultiFileInput": {
     "selectButton": "Выберите фотографии",
@@ -334,12 +338,15 @@
   "ImageCropModal": {
     "title": "Обрезать фото",
     "titleQueue": "Обрезать фото — {current} из {total}",
-    "toggleFormat": "Переключить формат",
+    "toggleFormat": "Формат кадра",
     "zoomOut": "Уменьшить",
     "zoomIn": "Увеличить",
     "cancel": "Отмена",
-    "apply": "Применить",
-    "processing": "Обработка..."
+    "apply": "Готово",
+    "processing": "Обрабатываем…",
+    "formatSquare": "Квадрат",
+    "formatPortrait": "Портрет",
+    "zoom": "Масштаб"
   },
   "CreateGenusModal": {
     "title": "Создать новый род",
@@ -418,8 +425,8 @@
     "users": "Пользователи",
     "admin": "Админ",
     "plants": "Растения",
-    "help": "Нужна помощь или есть предложение?",
-    "helpEmail": "Напишите нам – мы всё читаем :)",
+    "help": "Есть вопрос или идея?",
+    "helpEmail": "Напишите нам — мы читаем всё",
     "mobile": {
       "users": "Польз."
     }
@@ -1461,16 +1468,17 @@
   },
   "Notifications": {
     "title": "Уведомления",
-    "clearAll": "Очистить всё",
-    "loading": "Загрузка...",
-    "empty": "Нет уведомлений",
+    "clearAll": "Очистить",
+    "loading": "Загружаем…",
+    "empty": "Пока тихо",
     "actions": {
       "new_follower": "подписался на вас",
       "new_bookmark_plant": "сохранил ваше растение",
       "new_bookmark_history": "сохранил запись вашего растения",
       "wishlist_saved": "сохранил ваше растение себе в список желаний",
       "system": "Системное уведомление"
-    }
+    },
+    "emptyHint": "Здесь появятся новые подписчики и сохранения ваших растений"
   },
   "PlantCardMenu": {
     "menuAlt": "Меню растения",

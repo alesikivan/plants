@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Check, ChevronsUpDown, Loader2, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { softFieldClass } from '@/components/ui/soft-styles';
 import {
   Command,
   CommandEmpty,
@@ -17,6 +18,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+
+// Redesign: trigger styled like a soft input (pass as className)
+export const comboboxSoftTriggerClass = cn(
+  'h-10 px-3.5 text-[15px] font-normal shadow-none active:scale-100 hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]',
+  softFieldClass,
+);
 
 export interface ComboBoxOption {
   value: string;
@@ -78,13 +85,13 @@ export function ComboBox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className={cn('w-full justify-between', className)}
+          className={cn('w-full min-w-0 justify-between', className)}
           disabled={disabled}
         >
           {selectedOption ? (
             <span className="truncate">{selectedOption.label}</span>
           ) : (
-            <span className="text-muted-foreground">{placeholder}</span>
+            <span className="truncate text-muted-foreground">{placeholder}</span>
           )}
           {isLoading ? (
             <Loader2 className="ml-2 h-4 w-4 shrink-0 animate-spin opacity-50" />

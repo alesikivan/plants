@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Bell } from 'lucide-react';
+import { Bell, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { menuSurfaceClass } from '@/components/ui/menu-styles';
+import { cn } from '@/lib/utils';
 import { notificationsApi, NotificationItem as NotificationItemType } from '@/lib/api/notifications';
 import { NotificationItem } from './NotificationItem';
 
@@ -92,14 +94,14 @@ export function NotificationBell() {
   return (
     <div ref={containerRef} className="relative">
       <Button
-        variant="ghost"
-        size="icon"
-        className="relative shrink-0 w-8 h-8"
+        variant="soft"
+        size="chip"
+        className="relative w-8 shrink-0 px-0"
         onClick={() => setOpen((v) => !v)}
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="!size-4" strokeWidth={1.75} />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center px-1 leading-none">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-semibold leading-none text-white ring-2 ring-background">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -107,45 +109,55 @@ export function NotificationBell() {
 
       {open && (
         <>
-        <div className="fixed inset-x-0 top-16 z-50 flex flex-col max-h-[calc(100dvh-4rem-4rem)] md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-2 md:w-[360px] md:max-h-[480px] md:rounded-md bg-popover border border-border/50 shadow-lg overflow-hidden">
-          <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-border/50">
-            <h3 className="font-semibold text-sm">{t('title')}</h3>
+        <div
+          className={cn(
+            'fixed inset-x-2 top-16 z-50 flex max-h-[calc(100dvh-4rem-5rem)] flex-col overflow-hidden md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-2 md:max-h-[480px] md:w-[380px]',
+            menuSurfaceClass,
+          )}
+        >
+          <div className="flex shrink-0 items-center justify-between px-4 pb-1 pt-3">
+            <h3 className="text-[15px] font-medium">{t('title')}</h3>
             {notifications.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                className="-mr-1.5 rounded-md px-1.5 py-1 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground dark:hover:bg-white/[0.06]"
               >
                 {t('clearAll')}
               </button>
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto p-1.5">
             {loading ? (
               <div className="flex items-center justify-center py-10">
-                <p className="text-sm text-muted-foreground">{t('loading')}</p>
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+                <span className="sr-only">{t('loading')}</span>
               </div>
             ) : notifications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 gap-2">
-                <Bell className="w-8 h-8 text-muted-foreground/30" />
-                <p className="text-sm text-muted-foreground">{t('empty')}</p>
+              <div className="flex flex-col items-center justify-center gap-1.5 px-6 py-10 text-center">
+                <Bell className="mb-1 h-6 w-6 text-muted-foreground/60" strokeWidth={1.5} />
+                <p className="text-sm text-foreground">{t('empty')}</p>
+                <p className="text-[13px] leading-snug text-muted-foreground">{t('emptyHint')}</p>
               </div>
             ) : (
-              notifications.map((n) => (
-                <NotificationItem
-                  key={n.id}
-                  notification={n}
-                  onClose={() => setOpen(false)}
-                />
-              ))
+              <div className="space-y-0.5">
+                {notifications.map((n) => (
+                  <NotificationItem
+                    key={n.id}
+                    notification={n}
+                    onClose={() => setOpen(false)}
+                  />
+                ))}
+              </div>
             )}
           </div>
         </div>
 
+        {/* Mobile only: dim/blur the page under the panel */}
         {createPortal(
           <div
             onClick={() => setOpen(false)}
-            className="notifications-bg fixed inset-x-0 top-16 z-10"
+            className="notifications-bg fixed inset-x-0 top-14 z-10 md:hidden"
           />,
           document.body
         )}

@@ -12,6 +12,7 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { plantsApi } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { softDialogContentClass } from '@/components/ui/soft-styles';
 import {
   TELEGRAM_COMMUNITY_URL,
   TELEGRAM_COMMUNITY_LAUNCH_DATE,
@@ -119,7 +120,7 @@ export function TelegramCommunityBanner() {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) handleClose(); }}>
       <DialogContent
-        className="max-w-[440px] rounded-2xl border-border/70 sm:rounded-2xl"
+        className={cn(softDialogContentClass, 'sm:max-w-[440px]')}
         // Don't auto-focus the first switch: it would show a focus ring right on open
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
@@ -140,9 +141,13 @@ export function TelegramCommunityBanner() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={handleJoin}
-            className={cn(buttonVariants({ variant: 'soft', size: 'field' }), 'group w-full justify-between')}
+            className={cn(
+              buttonVariants({ variant: 'soft', size: 'field' }),
+              // Long label must wrap on narrow phones instead of overflowing the dialog
+              'group h-auto min-h-10 w-full justify-between whitespace-normal py-2.5 text-left',
+            )}
           >
-            <span className="flex items-center gap-2.5">
+            <span className="flex min-w-0 items-center gap-2.5">
               <Send className="text-muted-foreground" />
               {t('join')}
             </span>
@@ -178,7 +183,7 @@ export function TelegramCommunityBanner() {
             {effectivePublishPlants && (
               <label
                 htmlFor="tg-banner-recent"
-                className="flex cursor-pointer items-start gap-3 py-3.5 pl-[46px] pr-4"
+                className="flex cursor-pointer items-start gap-3 px-4 py-3.5"
               >
                 <Checkbox
                   id="tg-banner-recent"

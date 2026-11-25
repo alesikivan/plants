@@ -238,18 +238,18 @@
     "startTracking": "Start tracking a new plant",
     "wishlist": "Wishlist",
     "addWishlist": "Add",
-    "searchPlaceholder": "Search by name...",
+    "searchPlaceholder": "Search by name",
     "filters": "Filters",
     "allGenus": "All genus",
     "genusSearchPlaceholder": "Search genus...",
     "emptyText": "Nothing found",
     "clearFilters": "Clear filters",
-    "loading": "Loading...",
-    "emptyWishlist": "Wishlist is empty",
-    "emptyWishlistDescription": "Add plants you want to get",
-    "addPlantButton": "Add plant",
+    "loading": "Loading…",
+    "emptyWishlist": "Nothing here yet",
+    "emptyWishlistDescription": "Keep track of plants you dream about — so you remember them when you spot one at the shop.",
+    "addPlantButton": "Add your first plant",
     "nothingFound": "Nothing found",
-    "tryChangingQuery": "Try changing your search or filters",
+    "tryChangingQuery": "Try a different search or clear the filters",
     "clearFiltersButton": "Clear filters",
     "wishlistLoadError": "Failed to load wishlist",
     "reorder": "Reorder",
@@ -260,46 +260,46 @@
   },
   "AddWishlistModal": {
     "title": "Add to wishlist",
-    "description": "Select a plant you want to get",
-    "noteLabel": "Note (optional)",
-    "notePlaceholder": "Where to find it, special wishes...",
-    "photoLabel": "Plant photo (optional)",
+    "description": "Remember a plant you'd love to have",
+    "noteLabel": "Note",
+    "notePlaceholder": "Where you saw it, size, price…",
+    "photoLabel": "Photo",
     "invalidFileType": "Only images are allowed (JPG, JPEG, PNG, GIF, WebP)",
     "cancel": "Cancel",
     "submit": "Add",
-    "submitLoading": "Adding...",
-    "success": "Plant added to wishlist!",
-    "error": "Failed to add to wishlist"
+    "submitLoading": "Adding…",
+    "success": "Added to your wishlist",
+    "error": "Couldn't add it — please try again"
   },
   "EditWishlistModal": {
-    "title": "Edit wishlist item",
-    "description": "Change information about the plant in your wishlist",
-    "noteLabel": "Note (optional)",
-    "notePlaceholder": "Where to find it, special wishes...",
-    "photoLabel": "Plant photo (optional)",
+    "title": "Edit wishlist plant",
+    "description": "Change the variety, note or photo",
+    "noteLabel": "Note",
+    "notePlaceholder": "Where you saw it, size, price…",
+    "photoLabel": "Photo",
     "invalidFileType": "Only images are allowed (JPG, JPEG, PNG, GIF, WebP)",
     "cancel": "Cancel",
     "submit": "Save",
-    "submitLoading": "Saving...",
-    "success": "Wishlist updated!",
-    "error": "Failed to update wishlist"
+    "submitLoading": "Saving…",
+    "success": "Changes saved",
+    "error": "Couldn't save — please try again"
   },
   "WishlistCard": {
     "noName": "No name",
     "menuLabel": "Open menu",
     "info": "Information",
-    "infoGenus": "Plant genus",
+    "infoGenus": "Genus",
     "infoVariety": "Variety",
     "infoNote": "Note",
-    "noNote": "No note added",
+    "noNote": "No note",
     "edit": "Edit",
-    "deleteTitle": "Delete from wishlist?",
-    "deleteDescription": "Are you sure you want to delete \"{name}\" from your wishlist? This action cannot be undone.",
+    "deleteTitle": "Remove from wishlist?",
+    "deleteDescription": "“{name}” will be removed from the list. This can't be undone.",
     "cancel": "Cancel",
     "delete": "Delete",
-    "deleteLoading": "Deleting...",
-    "success": "Plant removed from wishlist",
-    "error": "Failed to delete from wishlist"
+    "deleteLoading": "Removing…",
+    "success": "Removed from your wishlist",
+    "error": "Couldn't remove it — please try again"
   },
   "PlantSelector": {
     "genusLabel": "Plant genus",
@@ -315,13 +315,17 @@
     "varietyNoneAvailable": "No available varieties",
     "varietyEmptyText": "Nothing found",
     "varietyCreateLabel": "Create variety",
-    "varietyLoadError": "Failed to load varieties"
+    "varietyLoadError": "Failed to load varieties",
+    "genusLabelShort": "Genus",
+    "varietyLabelShort": "Variety"
   },
   "FileInput": {
     "selectButton": "Select file",
     "processing": "Processing photo...",
     "removeButton": "Remove",
-    "helperText": "Max size: {size}. Formats: {formats}"
+    "helperText": "Max size: {size}. Formats: {formats}",
+    "addPhoto": "Photo",
+    "replacePhoto": "Replace photo"
   },
   "MultiFileInput": {
     "selectButton": "Select photos",
@@ -334,12 +338,15 @@
   "ImageCropModal": {
     "title": "Crop photo",
     "titleQueue": "Crop photo — {current} of {total}",
-    "toggleFormat": "Toggle format",
+    "toggleFormat": "Frame format",
     "zoomOut": "Zoom out",
     "zoomIn": "Zoom in",
     "cancel": "Cancel",
-    "apply": "Apply",
-    "processing": "Processing..."
+    "apply": "Done",
+    "processing": "Processing…",
+    "formatSquare": "Square",
+    "formatPortrait": "Portrait",
+    "zoom": "Zoom"
   },
   "CreateGenusModal": {
     "title": "Create new genus",
@@ -418,8 +425,8 @@
     "users": "Users",
     "admin": "Admin",
     "plants": "Plants",
-    "help": "Need help or have feedback?",
-    "helpEmail": "Write us – we read everything :)",
+    "help": "Got a question or an idea?",
+    "helpEmail": "Write to us — we read everything",
     "mobile": {
       "users": "Users"
     }
@@ -1458,16 +1465,17 @@
   },
   "Notifications": {
     "title": "Notifications",
-    "clearAll": "Clear all",
-    "loading": "Loading...",
-    "empty": "No notifications",
+    "clearAll": "Clear",
+    "loading": "Loading…",
+    "empty": "All quiet for now",
     "actions": {
       "new_follower": "followed you",
       "new_bookmark_plant": "saved your plant",
       "new_bookmark_history": "saved your plant update",
       "wishlist_saved": "saved your plant to their wishlist",
       "system": "System notification"
-    }
+    },
+    "emptyHint": "New followers and saves of your plants will show up here"
   },
   "PlantCardMenu": {
     "menuAlt": "Plant menu",

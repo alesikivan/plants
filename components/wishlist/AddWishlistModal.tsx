@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -18,6 +17,14 @@ import { FileInput } from '@/components/ui/file-input';
 import { wishlistApi } from '@/lib/api';
 import { toast } from 'sonner';
 import { PlantSelector } from '@/components/plants/PlantSelector';
+import { cn } from '@/lib/utils';
+import {
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
 import { trackEvent } from '@/lib/analytics';
 
 interface AddWishlistModalProps {
@@ -118,34 +125,52 @@ export function AddWishlistModal({ open, onOpenChange, onSuccess }: AddWishlistM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>
-            {t('description')}
-          </DialogDescription>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid gap-4 py-4">
-            {/* Род и сорт растения */}
-            <PlantSelector
-              selectedGenusId={selectedGenusId}
-              selectedVarietyId={selectedVarietyId}
-              onGenusChange={handleGenusChange}
-              onVarietyChange={handleVarietyChange}
-              allowCreate
-              required
-              genusError={!!errors.genusId}
-            />
+          <div className="grid grid-cols-1 gap-4 py-3">
+            {/* Desktop: photo tile left, genus/variety right (like a plant card).
+                Phone: full-width fields first, then a wide photo band — no cramped columns */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <div className="order-last h-28 w-full shrink-0 sm:order-first sm:h-auto sm:w-28">
+                <Label htmlFor="photo" className="sr-only">{t('photoLabel')}</Label>
+                <FileInput
+                  id="photo"
+                  variant="soft"
+                  className="h-full"
+                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                  onFileChange={handleFileChange}
+                  preview={photoPreview}
+                  onRemove={handleRemovePhoto}
+                  maxSize={5 * 1024 * 1024}
+                  acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP']}
+                />
+              </div>
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:flex-1">
+                <PlantSelector
+                  selectedGenusId={selectedGenusId}
+                  selectedVarietyId={selectedVarietyId}
+                  onGenusChange={handleGenusChange}
+                  onVarietyChange={handleVarietyChange}
+                  allowCreate
+                  required
+                  genusError={!!errors.genusId}
+                  variant="soft"
+                />
+              </div>
+            </div>
 
             {/* Заметка */}
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="note">{t('noteLabel')}</Label>
-                <span className="text-xs text-muted-foreground">{note.length}/60</span>
+                <Label htmlFor="note" className={softLabelClass}>{t('noteLabel')}</Label>
+                <span className="text-xs tabular-nums text-muted-foreground">{note.length}/60</span>
               </div>
               <Textarea
                 id="note"
+                variant="soft"
                 placeholder={t('notePlaceholder')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -153,32 +178,18 @@ export function AddWishlistModal({ open, onOpenChange, onSuccess }: AddWishlistM
                 rows={2}
               />
             </div>
-
-            {/* Фото растения */}
-            <div className="grid gap-2">
-              <Label htmlFor="photo">{t('photoLabel')}</Label>
-              <FileInput
-                id="photo"
-                accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                onFileChange={handleFileChange}
-                preview={photoPreview}
-                onRemove={handleRemovePhoto}
-                maxSize={5 * 1024 * 1024}
-                acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP']}
-              />
-            </div>
           </div>
 
-          <DialogFooter>
+          {/* Closing is via ×, overlay click or Esc — no separate cancel button */}
+          <DialogFooter className={softDialogFooterClass}>
             <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
+              type="submit"
+              variant={selectedGenusId ? 'flat' : 'flat-muted'}
+              size="field"
+              // flat-muted already reads as "not ready"; don't fade it twice
+              className={cn('w-full', !selectedGenusId && 'disabled:opacity-100')}
+              disabled={isLoading || !selectedGenusId}
             >
-              {t('cancel')}
-            </Button>
-            <Button type="submit" disabled={isLoading || !selectedGenusId}>
               {isLoading ? t('submitLoading') : t('submit')}
             </Button>
           </DialogFooter>

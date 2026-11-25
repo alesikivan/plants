@@ -23,6 +23,8 @@
           flat: "bg-primary text-primary-foreground font-medium hover:bg-primary/90 active:scale-100",
           // Redesign: pale brand tint, e.g. a primary action whose form isn't filled in yet
           "flat-muted": "bg-primary/15 text-primary font-medium hover:bg-primary/20 active:scale-100",
+          // Redesign: flat destructive action (delete confirmations)
+          "flat-destructive": "bg-destructive text-destructive-foreground font-medium hover:bg-destructive/90 active:scale-100",
           // Redesign: neutral gray chip for secondary controls (back link, language switch)
           soft: "bg-muted text-foreground/80 font-medium hover:bg-accent hover:text-foreground active:scale-100 focus-visible:ring-foreground/10 focus-visible:ring-offset-0 dark:bg-white/[0.06] dark:hover:bg-white/10",
         },

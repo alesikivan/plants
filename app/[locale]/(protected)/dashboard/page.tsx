@@ -4,11 +4,10 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useAuthStore } from '@/lib/store/authStore';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ComboBox } from '@/components/ui/combobox';
-import { Leaf, Heart, Plus, Search, X, SlidersHorizontal, GripVertical, Check } from 'lucide-react';
+import { ComboBox, comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import { Leaf, Heart, Plus, Search, X, SlidersHorizontal, GripVertical, Check, Loader2 } from 'lucide-react';
 import { wishlistApi, Wishlist, Genus } from '@/lib/api';
 import { WishlistCard, AddWishlistModal, SortableWishlistCard } from '@/components/wishlist';
 import { getDisplayName } from '@/lib/utils/language';
@@ -26,7 +25,7 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 
-const COMBOBOX_CLASS = 'h-10 rounded-xl border-2 text-sm font-normal';
+const COMBOBOX_CLASS = comboboxSoftTriggerClass;
 
 export default function DashboardPage() {
   const t = useTranslations('DashboardPage');
@@ -177,7 +176,7 @@ export default function DashboardPage() {
   const isBusy = isLoading || isFiltering;
 
   return (
-    <div className="space-y-8 mx-auto animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="mx-auto space-y-8 pt-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
       {/* Quick Actions */}
       {/* <div className="animate-in fade-in slide-in-from-top-2 duration-500">
         <h2 className="text-2xl font-bold mb-4">{t('quickActions')}</h2>
@@ -199,15 +198,13 @@ export default function DashboardPage() {
 
       {/* Wishlist Section */}
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Heart className="w-6 h-6 text-primary" />
-            <h2 className="text-2xl font-bold">{t('wishlist')}</h2>
-          </div>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <h2 className="font-serif text-3xl font-normal tracking-tight">{t('wishlist')}</h2>
           {isReorderMode ? (
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="soft"
+                size="field"
                 onClick={handleCancelReorder}
                 disabled={isReorderSaving}
               >
@@ -215,6 +212,8 @@ export default function DashboardPage() {
                 <span className="hidden sm:block">{t('cancelReorder')}</span>
               </Button>
               <Button
+                variant="flat"
+                size="field"
                 onClick={handleSaveOrder}
                 disabled={isReorderSaving}
               >
@@ -226,17 +225,21 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
               {wishlist.length > 1 && !hasFilters && (
                 <Button
-                  variant="outline"
+                  variant="soft"
+                  size="field"
                   onClick={() => setIsReorderMode(true)}
                 >
                   <GripVertical className="w-4 h-4" />
                   <span className="hidden sm:block">{t('reorder')}</span>
                 </Button>
               )}
-              <Button onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="w-4 h-4" />
-                <span className='hidden sm:block'>{t('addWishlist')}</span>
-              </Button>
+              {/* The empty state has its own add button — don't show two */}
+              {(isLoading || wishlist.length > 0 || hasFilters) && (
+                <Button variant="flat" size="field" onClick={() => setIsAddModalOpen(true)}>
+                  <Plus className="w-4 h-4" />
+                  <span className='hidden sm:block'>{t('addWishlist')}</span>
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -248,17 +251,19 @@ export default function DashboardPage() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                 <Input
+                  variant="soft"
                   placeholder={t('searchPlaceholder')}
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  className="pl-9 h-10"
+                  className="pl-9"
                 />
               </div>
               {genera.length > 0 && (
                 <Button
-                  variant={hasFilters ? 'default' : 'outline'}
+                  variant={hasFilters ? 'flat-muted' : 'soft'}
+                  size="field"
                   onClick={() => setShowFilters((v) => !v)}
-                  className="relative shrink-0 h-10 w-10 p-0 rounded-xl"
+                  className="relative w-10 shrink-0 px-0"
                   title={t('filters')}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
@@ -288,17 +293,19 @@ export default function DashboardPage() {
                 {hasFilters && (
                   <>
                     <Button
-                      variant="ghost"
+                      variant="soft"
+                      size="field"
                       onClick={clearFilters}
-                      className="shrink-0 h-10 w-10 p-0 rounded-xl hidden sm:flex items-center justify-center"
+                      className="hidden w-10 shrink-0 items-center justify-center px-0 sm:flex"
                       title={t('clearFilters')}
                     >
                       <X className="w-4 h-4" />
                     </Button>
                     <Button
-                      variant="outline"
+                      variant="soft"
+                      size="field"
                       onClick={clearFilters}
-                      className="w-full h-10 gap-2 rounded-xl sm:hidden"
+                      className="w-full gap-2 sm:hidden"
                     >
                       <X className="w-4 h-4" />
                       {t('clearFiltersButton')}
@@ -311,29 +318,28 @@ export default function DashboardPage() {
         )}
 
         {isLoading ? (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">{t('loading')}</p>
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+            <span className="sr-only">{t('loading')}</span>
           </div>
         ) : wishlist.length === 0 && !hasFilters ? (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Heart className="w-12 h-12 text-muted-foreground/20 mb-4" />
-              <h3 className="text-lg font-semibold mb-2">{t('emptyWishlist')}</h3>
-              <p className="text-sm text-muted-foreground mb-4 text-center">
-                {t('emptyWishlistDescription')}
-              </p>
-              <Button onClick={() => setIsAddModalOpen(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                {t('addPlantButton')}
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center rounded-2xl bg-muted/60 px-6 py-14 text-center dark:bg-white/[0.04]">
+            <Heart className="mb-4 h-7 w-7 text-muted-foreground/70" strokeWidth={1.5} />
+            <h3 className="font-serif text-xl font-normal">{t('emptyWishlist')}</h3>
+            <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+              {t('emptyWishlistDescription')}
+            </p>
+            <Button variant="flat" size="field" className="mt-6" onClick={() => setIsAddModalOpen(true)}>
+              <Plus className="h-4 w-4" />
+              {t('addPlantButton')}
+            </Button>
+          </div>
         ) : wishlist.length === 0 && hasFilters ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Search className="w-12 h-12 text-muted-foreground/30 mb-3" />
-            <p className="font-medium mb-1">{t('nothingFound')}</p>
-            <p className="text-sm text-muted-foreground mb-4">{t('tryChangingQuery')}</p>
-            <Button variant="outline" size="sm" onClick={clearFilters} className="gap-2">
+            <Search className="mb-3 h-6 w-6 text-muted-foreground/70" strokeWidth={1.5} />
+            <p className="text-[15px] font-medium">{t('nothingFound')}</p>
+            <p className="mb-5 mt-1 text-sm text-muted-foreground">{t('tryChangingQuery')}</p>
+            <Button variant="soft" size="field" onClick={clearFilters} className="gap-2">
               <X className="w-4 h-4" />
               {t('clearFilters')}
             </Button>

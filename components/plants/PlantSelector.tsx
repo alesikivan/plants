@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ComboBox } from '@/components/ui/combobox';
+import { ComboBox, comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import { softLabelClass } from '@/components/ui/soft-styles';
 import { Label } from '@/components/ui/label';
 import { genusApi, varietyApi, Genus, Variety } from '@/lib/api';
 import { useDebounce } from '@/lib/hooks/useDebounce';
@@ -18,6 +19,8 @@ interface PlantSelectorProps {
   allowCreate?: boolean;
   required?: boolean;
   genusError?: boolean;
+  /** Redesign look: quiet captions and soft (filled) comboboxes */
+  variant?: 'default' | 'soft';
 }
 
 export function PlantSelector({
@@ -28,7 +31,10 @@ export function PlantSelector({
   allowCreate = false,
   required = false,
   genusError = false,
+  variant = 'default',
 }: PlantSelectorProps) {
+  const labelClass = variant === 'soft' ? softLabelClass : undefined;
+  const comboboxClass = variant === 'soft' ? comboboxSoftTriggerClass : undefined;
   const t = useTranslations('PlantSelector');
   const locale = useLocale();
   const [genuses, setGenuses] = useState<Genus[]>([]);
@@ -145,9 +151,15 @@ export function PlantSelector({
           />
         </>
       )}
-      <div className="grid gap-2">
-        <Label htmlFor="genusId">
-          {t('genusLabel')} {required && <span className="text-destructive">*</span>}
+      <div className="grid grid-cols-1 gap-2">
+        <Label htmlFor="genusId" className={labelClass}>
+          {variant === 'soft' ? (
+            t('genusLabelShort')
+          ) : (
+            <>
+              {t('genusLabel')} {required && <span className="text-destructive">*</span>}
+            </>
+          )}
         </Label>
         <ComboBox
           options={genusOptions}
@@ -160,13 +172,16 @@ export function PlantSelector({
           onSearchChange={setGenusSearch}
           onCreateNew={allowCreate ? handleCreateNewGenus : undefined}
           createNewLabel={t('genusCreateLabel')}
+          className={comboboxClass}
         />
         {genusError && (
           <p className="text-sm text-destructive">{t('genusError')}</p>
         )}
       </div>
-      <div className="grid gap-2">
-        <Label htmlFor="varietyId">{t('varietyLabel')}</Label>
+      <div className="grid grid-cols-1 gap-2">
+        <Label htmlFor="varietyId" className={labelClass}>
+          {variant === 'soft' ? t('varietyLabelShort') : t('varietyLabel')}
+        </Label>
         <ComboBox
           options={varietyOptions}
           value={selectedVarietyId}
@@ -179,6 +194,7 @@ export function PlantSelector({
           onSearchChange={setVarietySearch}
           onCreateNew={allowCreate && selectedGenusId ? handleCreateNewVariety : undefined}
           createNewLabel={t('varietyCreateLabel')}
+          className={comboboxClass}
         />
       </div>
     </>

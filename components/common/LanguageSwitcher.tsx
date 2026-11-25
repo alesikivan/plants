@@ -5,6 +5,8 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 import { useAuthStore } from '@/lib/store/authStore';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const options: Array<{ label: string; shortLabel: string; locale: AppLocale }> = [
   { label: 'English', shortLabel: 'EN', locale: 'en' },
@@ -50,7 +52,9 @@ export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
         });
       }}
     >
-      <SelectTrigger className="h-9 w-[64px] rounded-full border-border bg-background text-xs font-semibold">
+      <SelectTrigger
+        className={cn(buttonVariants({ variant: 'soft', size: 'chip' }), 'w-auto gap-1 border-0 shadow-none')}
+      >
         <SelectValue>{options.find((option) => option.locale === locale)?.shortLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent align="end">

@@ -39,25 +39,22 @@ export default function ProtectedShell({
   }, [fetchUser, initialized]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/30 flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <TelegramTopBar />
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl">
         <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-8">
-              <Link href={logoHref} className="flex items-center gap-2 group">
-                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors text-primary">
-                  <Logo size="sm" />
-                </div>
-
-                <h3 className="text-xl font-bold">
-                  <span className="text-primary">Plant</span>
-                  <span className="text-foreground">Sheep</span>
-                </h3>
+          <div className="flex h-14 items-center justify-between gap-3">
+            <div className="flex items-center gap-6">
+              <Link href={logoHref} className="group flex shrink-0 items-center gap-2">
+                <Logo
+                  size="sm"
+                  className="h-7 w-7 transition-transform duration-300 group-hover:-rotate-6 dark:invert"
+                />
+                <span className="text-[15px] font-semibold tracking-tight">PlantSheep</span>
               </Link>
 
               {user && (
-                <nav className="hidden md:flex items-center gap-1">
+                <nav className="hidden md:flex items-center gap-0.5">
                   {[
                     { href: '/dashboard', icon: LayoutDashboard, label: t('dashboard'), event: 'dashboard' },
                     { href: '/plants', icon: Leaf, label: t('myPlants'), event: 'plants' },
@@ -73,13 +70,16 @@ export default function ProtectedShell({
                         key={href}
                         href={href}
                         onClick={() => trackEvent('nav_clicked', { item: event, device: 'desktop' })}
-                        className={`flex items-center gap-2 px-4 py-2 text-sm rounded-lg transition-colors ${
+                        className={`flex h-8 items-center gap-2 rounded-lg px-3 text-sm transition-colors ${
                           isActive
-                            ? 'font-semibold text-primary bg-primary/10'
-                            : 'font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50'
+                            ? 'bg-muted font-medium text-foreground dark:bg-white/[0.08]'
+                            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.05]'
                         }`}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : ''}`}
+                          strokeWidth={isActive ? 2 : 1.75}
+                        />
                         <span className={isActive ? '' : 'max-[1299px]:hidden'}>{label}</span>
                       </Link>
                     );
@@ -90,31 +90,31 @@ export default function ProtectedShell({
 
             {user && (
               <>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <NotificationBell />
                   <LanguageSwitcher locale={locale} />
 
                   <Link
                     href="/profile"
                     onClick={() => trackEvent('nav_clicked', { item: 'profile', device: 'desktop' })}
-                    className="hidden lg:flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer"
+                    className="hidden lg:flex items-center gap-2.5 rounded-lg py-1 pl-2.5 pr-1 transition-colors hover:bg-muted/60 dark:hover:bg-white/[0.05]"
                   >
                     <div className="flex flex-col items-end">
-                      <p className="text-sm font-semibold text-foreground">{user.name}</p>
+                      <p className="text-sm font-medium text-foreground">{user.name}</p>
                       {/* <p className="text-xs text-muted-foreground">{user.email}</p> */}
                     </div>
-                    <div className="w-9 h-9 rounded-full overflow-hidden border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-full overflow-hidden bg-muted flex items-center justify-center shrink-0">
                       {user.avatar ? (
                         <Image
                           src={getAvatarUrl(user.avatar)!}
                           alt={user.name}
-                          width={36}
-                          height={36}
+                          width={28}
+                          height={28}
                           className="w-full h-full object-cover"
                           unoptimized
                         />
                       ) : (
-                        <User className="w-4 h-4 text-primary" />
+                        <User className="w-4 h-4 text-muted-foreground" />
                       )}
                     </div>
                   </Link>
@@ -122,19 +122,19 @@ export default function ProtectedShell({
                   <Link
                     href="/profile"
                     onClick={() => trackEvent('nav_clicked', { item: 'profile', device: 'mobile' })}
-                    className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full overflow-hidden border border-primary/20 bg-primary/10 hover:opacity-80 transition-opacity shrink-0"
+                    className="lg:hidden flex items-center justify-center w-8 h-8 rounded-full overflow-hidden bg-muted hover:opacity-80 transition-opacity shrink-0"
                   >
                     {user.avatar ? (
                       <Image
                         src={getAvatarUrl(user.avatar)!}
                         alt={user.name}
-                        width={40}
-                        height={40}
+                        width={32}
+                        height={32}
                         className="w-full h-full object-cover"
                         unoptimized
                       />
                     ) : (
-                      <User className="w-5 h-5 text-primary" />
+                      <User className="w-4 h-4 text-muted-foreground" />
                     )}
                   </Link>
                 </div>
@@ -153,25 +153,23 @@ export default function ProtectedShell({
         {children}
       </main>
 
-      <footer className="w-full border-t border-border/30 bg-background/50 backdrop-blur supports-[backdrop-filter]:bg-background/40 mt-16 md:mb-0 mb-20">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="flex h-20 items-center justify-center">
-            <p className="text-base text-muted-foreground text-center">
-              {t('help')}{' '}
-              <br className="sm:hidden" />
-              <a
-                href="mailto:grushevskayyy7@gmail.com"
-                className="font-medium text-primary hover:underline transition-all"
-              >
-                {t('helpEmail')}
-              </a>
-            </p>
-          </div>
+      <footer className="mb-20 mt-16 w-full border-t border-border/60 md:mb-0">
+        <div className="container mx-auto px-4 py-6 lg:px-8">
+          {/* Phone: question and link on their own lines so the link never breaks mid-phrase */}
+          <p className="flex flex-col items-center gap-1 text-center text-sm text-muted-foreground sm:block">
+            <span>{t('help')}</span>{' '}
+            <a
+              href="mailto:grushevskayyy7@gmail.com"
+              className="whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+            >
+              {t('helpEmail')}
+            </a>
+          </p>
         </div>
       </footer>
 
       {user && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-area-bottom">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-background/90 backdrop-blur-xl safe-area-bottom">
           <div className="flex items-center justify-around px-2 pt-1 pb-2">
             {[
               { href: '/dashboard', icon: LayoutDashboard, label: t('dashboard'), event: 'dashboard' },
@@ -190,21 +188,19 @@ export default function ProtectedShell({
                   className="flex select-none flex-col items-center gap-1 min-w-[4rem] py-1.5 transition-colors"
                 >
                   <div
-                    className={`relative flex items-center justify-center w-16 h-9 rounded-2xl transition-all duration-300 ease-in-out ${
-                      isActive
-                        ? 'bg-primary/15'
-                        : 'bg-transparent'
+                    className={`relative flex items-center justify-center w-14 h-8 rounded-xl transition-colors duration-200 ${
+                      isActive ? 'bg-muted dark:bg-white/[0.08]' : 'bg-transparent'
                     }`}
                   >
                     <Icon
-                      className={`w-[1.4rem] h-[1.4rem] transition-all duration-300 ${
-                        isActive ? 'text-primary stroke-[2.5]' : 'text-muted-foreground stroke-[1.75]'
+                      className={`w-[1.3rem] h-[1.3rem] transition-colors duration-200 ${
+                        isActive ? 'text-primary stroke-[2]' : 'text-muted-foreground stroke-[1.75]'
                       }`}
                     />
                   </div>
                   <span
                     className={`text-[0.688rem] leading-tight select-none transition-colors duration-300 ${
-                      isActive ? 'text-primary font-semibold' : 'text-muted-foreground font-medium'
+                      isActive ? 'text-foreground font-medium' : 'text-muted-foreground'
                     }`}
                   >
                     {label}

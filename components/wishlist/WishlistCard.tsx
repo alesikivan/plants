@@ -19,12 +19,22 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+  softDialogContentClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+} from '@/components/ui/soft-styles';
 import { cn } from '@/lib/utils';
 import { menuItemClass, menuItemDestructiveClass, menuPaddingClass, menuSeparatorClass } from '@/components/ui/menu-styles';
 import { Wishlist, getWishlistPhotoUrl, wishlistApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
-import { Leaf, MoreHorizontal, Pencil, Trash2, Info, FileText } from 'lucide-react';
+import { Leaf, MoreHorizontal, Pencil, Trash2, Info } from 'lucide-react';
 import { EditWishlistModal } from './EditWishlistModal';
 import { PhotoGallery } from '@/components/plants/PhotoGallery';
 import { toast } from 'sonner';
@@ -76,7 +86,7 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
 
   // Note shown only when there's no variety
   const noteDisplay = !varietyName && note ? (
-    <p className="text-xs text-muted-foreground">{note}</p>
+    <p className="truncate text-[13px] text-muted-foreground">{note}</p>
   ) : null;
 
   return (
@@ -84,31 +94,39 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
       <div className="group">
         {/* Photo */}
         <div
-          className={`aspect-square relative bg-background rounded-lg overflow-hidden mb-3 shadow-sm${photoUrl ? ' cursor-pointer' : ''}`}
+          className={cn(
+            'relative mb-2.5 aspect-square overflow-hidden rounded-xl bg-muted dark:bg-white/[0.06]',
+            photoUrl && 'cursor-pointer',
+          )}
           onClick={() => photoUrl && setIsPhotoDialogOpen(true)}
         >
           {photoUrl ? (
             <img
               src={photoUrl}
               alt={genusName || t('noName')}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-muted/20">
-              <Leaf className="w-16 h-16 text-muted-foreground/20" />
+            <div className="flex h-full w-full items-center justify-center">
+              <Leaf className="h-10 w-10 text-muted-foreground/30" strokeWidth={1.25} />
             </div>
           )}
 
-          {/* ⋯ context menu button */}
-          <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+          {/* ⋯ menu: always visible on touch screens (no hover there), on hover on desktop */}
+          <div
+            className={cn(
+              'absolute right-2 top-2 transition-opacity md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100',
+              isMenuOpen && 'md:opacity-100',
+            )}
+          >
             <Popover open={isMenuOpen} onOpenChange={setIsMenuOpen}>
               <PopoverTrigger asChild>
                 <button
-                  className="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition-colors"
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background dark:bg-black/55 dark:text-white dark:hover:bg-black/75"
                   onClick={(e) => e.stopPropagation()}
                   aria-label={t('menuLabel')}
                 >
-                  <MoreHorizontal className="w-4 h-4" />
+                  <MoreHorizontal className="h-4 w-4" />
                 </button>
               </PopoverTrigger>
               <PopoverContent
@@ -155,51 +173,41 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
         </div>
 
         {/* Text */}
-        <div className="text-center space-y-0.5 min-w-0 overflow-hidden">
-          <h3 className="font-medium text-sm text-foreground/90 truncate">
-            {genusName || t('noName')}
-          </h3>
+        <div className="min-w-0 space-y-0.5 px-0.5">
+          <h3 className="truncate text-sm font-medium text-foreground">{genusName || t('noName')}</h3>
           {varietyName ? (
-            <p className="text-xs text-muted-foreground truncate">{varietyName}</p>
+            <p className="truncate text-[13px] text-muted-foreground">{varietyName}</p>
           ) : (
             noteDisplay
           )}
         </div>
       </div>
 
-      {/* Info dialog */}
+      {/* Info dialog: plant name as the title, details as a quiet grouped list */}
       <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
-        <DialogContent className="sm:max-w-[360px]">
-          <DialogHeader>
-            <DialogTitle>{t('info')}</DialogTitle>
+        <DialogContent
+          className={cn(softDialogContentClass, 'sm:max-w-[380px]')}
+          aria-describedby={undefined}
+          // Read-only dialog: don't land focus (and its ring) on the close button
+          onOpenAutoFocus={(e) => e.preventDefault()}
+        >
+          <DialogHeader className={softDialogHeaderClass}>
+            <DialogTitle className={softDialogTitleClass}>{genusName || t('noName')}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 pt-3">
-            <div className="flex items-start gap-3">
-              <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-              <div className="min-w-0">
-                <p className="text-sm font-medium">{t('infoGenus')}</p>
-                <p className="text-sm text-muted-foreground">{genusName || '—'}</p>
-              </div>
-            </div>
+          <dl className="mt-3 divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]">
             {varietyName && (
-              <div className="flex items-start gap-3">
-                <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{t('infoVariety')}</p>
-                  <p className="text-sm text-muted-foreground">{varietyName}</p>
-                </div>
+              <div className="px-4 py-3">
+                <dt className="text-[13px] text-muted-foreground">{t('infoVariety')}</dt>
+                <dd className="mt-0.5 text-[15px]">{varietyName}</dd>
               </div>
             )}
-            {note && (
-              <div className="flex items-start gap-3">
-                <FileText className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{t('infoNote')}</p>
-                  <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">{note}</p>
-                </div>
-              </div>
-            )}
-          </div>
+            <div className="px-4 py-3">
+              <dt className="text-[13px] text-muted-foreground">{t('infoNote')}</dt>
+              <dd className={cn('mt-0.5 whitespace-pre-wrap break-words text-[15px]', !note && 'text-muted-foreground')}>
+                {note || t('noNote')}
+              </dd>
+            </div>
+          </dl>
         </DialogContent>
       </Dialog>
 
@@ -219,19 +227,24 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
       )}
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className={softAlertContentClass}>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('deleteTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className={softAlertTitleClass}>{t('deleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription className="text-[15px] leading-relaxed">
               {t('deleteDescription', { name: genusName || t('noName') })}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t('cancel')}</AlertDialogCancel>
+          <AlertDialogFooter className={softAlertFooterClass}>
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}
+            >
+              {t('cancel')}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={buttonVariants({ variant: 'flat-destructive', size: 'field' })}
             >
               {isDeleting ? t('deleteLoading') : t('delete')}
             </AlertDialogAction>

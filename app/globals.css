@@ -29,7 +29,7 @@
     --accent-foreground: 0 0% 10%;
 
     /* Destructive - Apple red */
-    --destructive: 0 90% 51%;
+    --destructive: 4 62% 52%;
     --destructive-foreground: 0 0% 100%;
 
     /* Borders and inputs */
@@ -62,7 +62,7 @@
     --muted-foreground: 0 0% 60%;
     --accent: 0 0% 20%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 90% 51%;
+    --destructive: 4 66% 58%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 20%;
     --input: 0 0% 18%;
