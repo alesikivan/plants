@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Send, Leaf, BookOpen, ExternalLink, Loader2, History } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Send, Leaf, BookOpen, ArrowUpRight, Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/lib/store/authStore';
 import { plantsApi } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 import {
   TELEGRAM_COMMUNITY_URL,
   TELEGRAM_COMMUNITY_LAUNCH_DATE,
@@ -117,114 +118,137 @@ export function TelegramCommunityBanner() {
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) handleClose(); }}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <div className="flex items-start gap-3 pr-6">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-              <Send className="h-5 w-5" />
-            </div>
-            <div className="space-y-1 text-left">
-              <DialogTitle className="leading-tight">{t(`${variant}.title`)}</DialogTitle>
-              <DialogDescription>{t(`${variant}.description`)}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent
+        className="max-w-[440px] rounded-2xl border-border/70 sm:rounded-2xl"
+        // Don't auto-focus the first switch: it would show a focus ring right on open
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        <div className="space-y-6">
+          {/* Header: thin icon + serif title (redesign) */}
+          <DialogHeader className="static m-0 space-y-3 border-0 bg-transparent p-0 pr-6 text-left sm:text-left">
+            <Send className="h-6 w-6 text-primary" strokeWidth={1.5} />
+            <DialogTitle className="font-serif text-[22px] font-normal leading-tight tracking-tight">
+              {t(`${variant}.title`)}
+            </DialogTitle>
+            <DialogDescription className="text-[15px] leading-relaxed">
+              {t(`${variant}.description`)}
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="pt-4">
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <a
-              href={TELEGRAM_COMMUNITY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleJoin}
-            >
-              <Send className="mr-2 h-4 w-4" />
+          <a
+            href={TELEGRAM_COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleJoin}
+            className={cn(buttonVariants({ variant: 'soft', size: 'field' }), 'group w-full justify-between')}
+          >
+            <span className="flex items-center gap-2.5">
+              <Send className="text-muted-foreground" />
               {t('join')}
-              <ExternalLink className="ml-2 h-3.5 w-3.5 opacity-70" />
-            </a>
-          </Button>
-        </div>
-
-        <div className="space-y-3 pt-4">
-          <label
-            htmlFor="tg-banner-plants"
-            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 ${plantsPublic ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
-          >
-            <span className="flex items-center gap-3 min-w-0">
-              <Leaf className="h-4 w-4 shrink-0 text-primary" />
-              <span className="flex flex-col min-w-0">
-                <span className="text-sm font-medium leading-tight">{t('publishPlants')}</span>
-                <span className="text-xs text-muted-foreground">
-                  {plantsPublic ? t('publishPlantsHint') : t('requiresPublicPlants')}
-                </span>
-              </span>
             </span>
-            <Switch
-              id="tg-banner-plants"
-              checked={effectivePublishPlants}
-              onCheckedChange={setPublishPlants}
-              disabled={!plantsPublic || isSaving}
-            />
-          </label>
+            <ArrowUpRight className="text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
 
-          <label
-            htmlFor="tg-banner-history"
-            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 ${historyPublic ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'}`}
-          >
-            <span className="flex items-center gap-3 min-w-0">
-              <BookOpen className="h-4 w-4 shrink-0 text-primary" />
-              <span className="flex flex-col min-w-0">
-                <span className="text-sm font-medium leading-tight">{t('publishHistory')}</span>
-                <span className="text-xs text-muted-foreground">
-                  {historyPublic ? t('publishHistoryHint') : t('requiresPublicHistory')}
-                </span>
-              </span>
-            </span>
-            <Switch
-              id="tg-banner-history"
-              checked={effectivePublishHistory}
-              onCheckedChange={setPublishHistory}
-              disabled={!historyPublic || isSaving}
-            />
-          </label>
-
-          {effectivePublishPlants && (
+          {/* Auto-publish settings as one grouped list */}
+          <div className="divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]">
             <label
-              htmlFor="tg-banner-recent"
-              className="flex items-center gap-3 rounded-xl border border-dashed bg-muted/30 px-3 py-3 cursor-pointer"
+              htmlFor="tg-banner-plants"
+              className={cn(
+                'flex items-center justify-between gap-4 px-4 py-3.5',
+                plantsPublic ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
+              )}
             >
-              <Checkbox
-                id="tg-banner-recent"
-                checked={publishRecent}
-                onCheckedChange={(checked) => setPublishRecent(!!checked)}
-                disabled={isSaving}
-              />
-              <span className="flex flex-col min-w-0">
-                <span className="text-sm font-medium leading-tight flex items-center gap-1.5">
-                  <History className="h-3.5 w-3.5 text-primary" />
-                  {t('publishRecent')}
+              <span className="flex min-w-0 items-start gap-3">
+                <Leaf className="mt-0.5 h-[18px] w-[18px] shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[15px] leading-snug">{t('publishPlants')}</span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">
+                    {plantsPublic ? t('publishPlantsHint') : t('requiresPublicPlants')}
+                  </span>
                 </span>
-                <span className="text-xs text-muted-foreground">{t('publishRecentHint')}</span>
               </span>
+              <Switch
+                id="tg-banner-plants"
+                checked={effectivePublishPlants}
+                onCheckedChange={setPublishPlants}
+                disabled={!plantsPublic || isSaving}
+              />
             </label>
-          )}
-        </div>
 
-        <DialogFooter className="mt-6">
-          <Button type="button" variant="ghost" onClick={handleDecline} disabled={isSaving}>
-            {t('decline')}
-          </Button>
-          <Button type="button" onClick={handleSave} disabled={isSaving}>
-            {isSaving ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t('saving')}
-              </>
-            ) : (
-              t('save')
+            {effectivePublishPlants && (
+              <label
+                htmlFor="tg-banner-recent"
+                className="flex cursor-pointer items-start gap-3 py-3.5 pl-[46px] pr-4"
+              >
+                <Checkbox
+                  id="tg-banner-recent"
+                  checked={publishRecent}
+                  onCheckedChange={(checked) => setPublishRecent(!!checked)}
+                  disabled={isSaving}
+                  className="mt-0.5 h-[18px] w-[18px] rounded-[5px] border-foreground/25 data-[state=checked]:border-primary [&_svg]:h-3.5 [&_svg]:w-3.5"
+                />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[15px] leading-snug">{t('publishRecent')}</span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">{t('publishRecentHint')}</span>
+                </span>
+              </label>
             )}
-          </Button>
-        </DialogFooter>
+
+            <label
+              htmlFor="tg-banner-history"
+              className={cn(
+                'flex items-center justify-between gap-4 px-4 py-3.5',
+                historyPublic ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
+              )}
+            >
+              <span className="flex min-w-0 items-start gap-3">
+                <BookOpen className="mt-0.5 h-[18px] w-[18px] shrink-0 text-muted-foreground" strokeWidth={1.5} />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="text-[15px] leading-snug">{t('publishHistory')}</span>
+                  <span className="text-[13px] leading-snug text-muted-foreground">
+                    {historyPublic ? t('publishHistoryHint') : t('requiresPublicHistory')}
+                  </span>
+                </span>
+              </span>
+              <Switch
+                id="tg-banner-history"
+                checked={effectivePublishHistory}
+                onCheckedChange={setPublishHistory}
+                disabled={!historyPublic || isSaving}
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button
+              type="button"
+              variant="soft"
+              size="field"
+              className="sm:flex-1"
+              onClick={handleDecline}
+              disabled={isSaving}
+            >
+              {t('decline')}
+            </Button>
+            <Button
+              type="button"
+              variant="flat"
+              size="field"
+              className="sm:flex-1"
+              onClick={handleSave}
+              disabled={isSaving}
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="animate-spin" />
+                  {t('saving')}
+                </>
+              ) : (
+                t('save')
+              )}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

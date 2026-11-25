@@ -1482,31 +1482,31 @@
   },
   "TelegramBanner": {
     "new": {
-      "title": "Welcome to PlantSheep! 🌱 We have a Telegram community",
-      "description": "Join our plant lovers chat: talk, share experience and photos, ask questions. Your new plants and history entries can also be published to the community automatically — set it up below."
+      "title": "We have a Telegram community",
+      "description": "A chat for plant people: photos, tips and finds. You can choose right now what from your diary gets shared there."
     },
     "existing": {
-      "title": "New: PlantSheep Telegram community 🌱",
-      "description": "We now have a plant lovers chat: conversations, shared experience, plant photos in a convenient format. Your new plants and history entries can be auto-published to the community — choose what to share."
+      "title": "We've started a Telegram community",
+      "description": "A chat for plant people: photos, tips and finds. You can choose right now what from your diary gets shared there."
     },
-    "publishPlants": "Publish new plants",
-    "publishPlantsHint": "Post to the community when you add a plant",
-    "publishHistory": "Publish history entries",
-    "publishHistoryHint": "New plant history entries go to the community",
-    "requiresPublicPlants": "Unavailable: plants are hidden in privacy settings",
-    "requiresPublicHistory": "Unavailable: plant history is hidden in privacy settings",
-    "join": "Open Telegram",
-    "save": "Save and close",
-    "saving": "Saving...",
+    "publishPlants": "New plants",
+    "publishPlantsHint": "A post in the community when you add a plant",
+    "publishHistory": "History entries",
+    "publishHistoryHint": "Repotting, blooms and other entries go there too",
+    "requiresPublicPlants": "Your plants are hidden in privacy settings",
+    "requiresPublicHistory": "Your history is hidden in privacy settings",
+    "join": "Open the community in Telegram",
+    "save": "Save",
+    "saving": "Saving…",
     "close": "Close (ask later)",
     "toasts": {
-      "saved": "Settings saved",
-      "error": "Failed to save settings",
+      "saved": "Done, settings saved",
+      "error": "Couldn't save — please try again",
       "recentPublished": "Plants published: {count}",
-      "recentError": "Failed to publish recent plants"
+      "recentError": "Couldn't publish your latest plants"
     },
-    "publishRecent": "Publish my 5 latest plants right away",
-    "publishRecentHint": "The bot will post your 5 most recently added (non-archived) plants to the community",
+    "publishRecent": "Also share my 5 latest plants",
+    "publishRecentHint": "The bot will post the five plants you added most recently (except archived ones)",
     "decline": "Don't publish"
   },
   "TelegramTopBar": {
