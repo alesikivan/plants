@@ -4,10 +4,16 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, EyeOff, Leaf } from 'lucide-react';
+import { ArrowLeft, EyeOff, Loader2, Leaf } from 'lucide-react';
 import { usersApi, Plant } from '@/lib/api';
 import { PlantCard } from '@/components/plants/PlantCard';
 import { toast } from 'sonner';
+import {
+  softEmptyIconClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 
 interface UserPlantsClientProps {
   initialPlants?: Plant[];
@@ -23,7 +29,7 @@ export default function UserPlantsClient({
   const router = useRouter();
   const userId = params.id as string;
 
-  const [plants, setPlants] = useState<Plant[]>(initialPlants);
+  const [items, setItems] = useState<Plant[]>(initialPlants);
   const [isLoading, setIsLoading] = useState(false);
   const [isHidden, setIsHidden] = useState(initialHidden);
 
@@ -33,7 +39,7 @@ export default function UserPlantsClient({
 
     setIsLoading(true);
     usersApi.getUserPlants(userId)
-      .then(setPlants)
+      .then(setItems)
       .catch((error) => {
         if (error?.response?.status === 403) {
           setIsHidden(true);
@@ -42,52 +48,49 @@ export default function UserPlantsClient({
         toast.error(t('errors.loadError'));
       })
       .finally(() => setIsLoading(false));
-  }, [initialHidden, initialPlants.length, userId]);
+  }, [initialHidden, initialPlants.length, userId, t]);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
-      <div className="flex flex-col gap-3 animate-in fade-in slide-in-from-top-2 duration-500">
-        <Button
-          variant="ghost"
-          onClick={() => router.back()}
-          className="gap-2 transition-all active:scale-95 w-fit"
-        >
-          <ArrowLeft className="w-4 h-4" />
+    <div className="space-y-8">
+      <div className="space-y-5">
+        <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+          <ArrowLeft />
           {t('header.backButton')}
         </Button>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">{t('header.title')}</h1>
-          <p className="text-muted-foreground text-sm">{t('header.description')}</p>
+          <h1 className="font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            {!isLoading && !isHidden && items.length > 0
+              ? t('header.count', { count: items.length })
+              : t('header.description')}
+          </p>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64 animate-in fade-in duration-500">
-          <div className="text-center space-y-2">
-            <Leaf className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-            <p className="text-muted-foreground">{t('loading')}</p>
-          </div>
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : isHidden ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <EyeOff className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('hidden.title')}</h3>
-          <p className="text-muted-foreground">{t('hidden.description')}</p>
+        <div className={softEmptyPanelClass}>
+          <EyeOff className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('hidden.title')}</h3>
+          <p className={softEmptyTextClass}>{t('hidden.description')}</p>
         </div>
-      ) : plants.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <Leaf className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('empty.title')}</h3>
-          <p className="text-muted-foreground">{t('empty.description')}</p>
+      ) : items.length === 0 ? (
+        <div className={softEmptyPanelClass}>
+          <Leaf className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('empty.title')}</h3>
+          <p className={softEmptyTextClass}>{t('empty.description')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
-          {plants.map((plant, index) => (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+          {items.map((item, index) => (
             <PlantCard
-              key={plant._id}
-              plant={plant}
+              key={item._id}
+              plant={item}
               index={index}
-              href={`/profile/${userId}/plants/${plant._id}`}
+              href={`/profile/${userId}/plants/${item._id}`}
             />
           ))}
         </div>

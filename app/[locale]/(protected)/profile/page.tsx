@@ -292,7 +292,7 @@ export default function ProfilePage() {
 
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <h1 className="min-w-0 break-all font-serif text-[22px] font-normal leading-tight tracking-tight sm:text-2xl">
+                <h1 className="min-w-0 truncate font-serif text-[22px] font-normal leading-tight tracking-tight sm:text-2xl" title={user.name}>
                   {user.name}
                 </h1>
                 {/* Quiet icon actions next to the name: rename + copy profile link */}

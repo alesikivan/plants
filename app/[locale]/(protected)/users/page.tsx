@@ -178,7 +178,7 @@ export default function UsersPage() {
           {searchQuery && <p className={softEmptyTextClass}>{t('empty.tryChanging')}</p>}
         </div>
       ) : (
-        <div className={cn('grid gap-2 transition-opacity duration-200 md:grid-cols-2 lg:grid-cols-3', isLoading && 'opacity-50')}>
+        <div className={cn('grid grid-cols-1 gap-2 transition-opacity duration-200 md:grid-cols-2 lg:grid-cols-3', isLoading && 'opacity-50')}>
           {users.map((user) => (
             <Link
               key={user.id}

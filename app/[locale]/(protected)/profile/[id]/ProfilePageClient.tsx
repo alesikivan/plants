@@ -183,7 +183,7 @@ export default function ProfilePageClient({
 
           <div className="min-w-0 flex-1 pt-1">
             <div className="flex items-center gap-1">
-              <h1 className="min-w-0 break-all font-serif text-[22px] font-normal leading-tight tracking-tight sm:text-2xl">
+              <h1 className="min-w-0 truncate font-serif text-[22px] font-normal leading-tight tracking-tight sm:text-2xl" title={profile.name}>
                 {profile.name}
               </h1>
               <button

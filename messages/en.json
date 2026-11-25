@@ -1113,16 +1113,17 @@
   "UserPlantsPage": {
     "header": {
       "title": "Plants",
-      "description": "User's collection",
-      "backButton": "Back"
+      "description": "The whole collection",
+      "backButton": "Back",
+      "count": "{count, plural, one {# plant in the collection} other {# plants in the collection}}"
     },
     "empty": {
-      "title": "No plants",
-      "description": "This user doesn't have any plants yet"
+      "title": "No plants yet",
+      "description": "Nothing has been added yet"
     },
     "hidden": {
       "title": "Collection hidden",
-      "description": "User hid their plant collection"
+      "description": "This person chose not to show their plants"
     },
     "loading": "Loading plants...",
     "errors": {
@@ -1132,16 +1133,17 @@
   "UserShelvesPage": {
     "header": {
       "title": "Shelves",
-      "description": "User's collection",
-      "backButton": "Back"
+      "description": "How the plants are arranged",
+      "backButton": "Back",
+      "count": "{count, plural, one {# shelf} other {# shelves}}"
     },
     "empty": {
-      "title": "No shelves",
-      "description": "This user doesn't have any shelves yet"
+      "title": "No shelves yet",
+      "description": "The plants aren’t arranged on shelves yet"
     },
     "hidden": {
       "title": "Shelves hidden",
-      "description": "User hid their shelves"
+      "description": "This person chose not to show their shelves"
     },
     "loading": "Loading shelves...",
     "errors": {
