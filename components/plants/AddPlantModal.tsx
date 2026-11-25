@@ -6,7 +6,6 @@ import { useTranslations, useLocale } from 'next-intl';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -22,6 +21,17 @@ import { plantsApi, plantHistoryApi, shelvesApi, Shelf } from '@/lib/api';
 import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
 import { PlantSelector } from './PlantSelector';
+import { comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import {
+  softCheckboxClass,
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softGroupClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
+import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
 import { useAuthStore } from '@/lib/store/authStore';
 import { Send } from 'lucide-react';
@@ -211,160 +221,152 @@ export function AddPlantModal({ open, onOpenChange, onSuccess }: AddPlantModalPr
   return (
     <>
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid gap-4 py-4">
-            {/* Род и сорт растения */}
-            <PlantSelector
-              selectedGenusId={selectedGenusId}
-              selectedVarietyId={selectedVarietyId}
-              onGenusChange={handleGenusChange}
-              onVarietyChange={handleVarietyChange}
-              allowCreate
-              required
-              genusError={!!errors.genusId}
-            />
-
-            {/* Полки */}
-            <div className="grid gap-2">
-              <Label>{t('shelves')}</Label>
-              <MultiComboBox
-                options={shelves.map((s) => ({ value: s._id, label: s.name }))}
-                values={selectedShelfIds}
-                onValuesChange={setSelectedShelfIds}
-                placeholder={t('shelvesPlaceholder')}
-                searchPlaceholder={t('shelvesSearchPlaceholder')}
-                emptyText={t('shelvesEmpty')}
-                isLoading={isLoadingShelves}
-              />
-            </div>
-
-            {/* Дата покупки */}
-            <div className="grid gap-2">
-              <Label htmlFor="purchaseDate">{t('purchaseDate')}</Label>
-              <DatePicker
-                date={purchaseDate}
-                onDateChange={setPurchaseDate}
-                placeholder={t('purchaseDatePlaceholder')}
-                disabledMatcher={disableFutureDates}
-              />
-            </div>
-
-            {/* Фото растения */}
-            <div className="grid gap-2">
-              <Label htmlFor="photo">{t('photo')}</Label>
-              <FileInput
-                id="photo"
-                accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif"
-                onFileChange={handleFileChange}
-                onDateFound={handleDateFound}
-                preview={photoPreview}
-                onRemove={handleRemovePhoto}
-                maxSize={5 * 1024 * 1024}
-                acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP', 'HEIC']}
-              />
-            </div>
-
-            {/* Создать первую историю */}
-            <div
-              className={`rounded-lg border-2 p-3 transition-all ${
-                !selectedFile
-                  ? 'border-dashed border-muted-foreground/20 opacity-60'
-                  : createFirstHistory
-                  ? 'border-primary bg-primary/5'
-                  : 'border-dashed border-muted-foreground/30 hover:border-muted-foreground/60'
-              }`}
-            >
-              <label
-                htmlFor="createFirstHistory"
-                className={`flex items-center gap-3 ${selectedFile ? 'cursor-pointer' : 'cursor-default'}`}
-              >
-                <Checkbox
-                  id="createFirstHistory"
-                  checked={createFirstHistory}
-                  disabled={!selectedFile}
-                  onCheckedChange={(checked) => setCreateFirstHistory(!!checked)}
+          <div className="grid grid-cols-1 gap-4 py-3">
+            {/* Desktop: photo tile left, genus/variety right. Phone: fields first, then a wide photo band */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <div className="order-last h-28 w-full shrink-0 sm:order-first sm:h-auto sm:w-28">
+                <Label htmlFor="photo" className="sr-only">{t('photo')}</Label>
+                <FileInput
+                  id="photo"
+                  variant="soft"
+                  className="h-full"
+                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif"
+                  onFileChange={handleFileChange}
+                  onDateFound={handleDateFound}
+                  preview={photoPreview}
+                  onRemove={handleRemovePhoto}
+                  maxSize={5 * 1024 * 1024}
+                  acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP', 'HEIC']}
                 />
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium leading-tight">
-                    {t('firstHistory')}
+              </div>
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:flex-1">
+                <PlantSelector
+                  selectedGenusId={selectedGenusId}
+                  selectedVarietyId={selectedVarietyId}
+                  onGenusChange={handleGenusChange}
+                  onVarietyChange={handleVarietyChange}
+                  allowCreate
+                  required
+                  genusError={!!errors.genusId}
+                  variant="soft"
+                />
+              </div>
+            </div>
+
+            {/* Shelves + purchase date: side by side on wider screens */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid min-w-0 gap-2">
+                <Label className={softLabelClass}>{t('shelves')}</Label>
+                <MultiComboBox
+                  options={shelves.map((s) => ({ value: s._id, label: s.name }))}
+                  values={selectedShelfIds}
+                  onValuesChange={setSelectedShelfIds}
+                  placeholder={t('shelvesPlaceholder')}
+                  searchPlaceholder={t('shelvesSearchPlaceholder')}
+                  emptyText={t('shelvesEmpty')}
+                  isLoading={isLoadingShelves}
+                  className={cn(comboboxSoftTriggerClass, 'h-auto min-h-10 py-1.5')}
+                />
+              </div>
+              <div className="grid min-w-0 gap-2">
+                <Label htmlFor="purchaseDate" className={softLabelClass}>{t('purchaseDate')}</Label>
+                <DatePicker
+                  date={purchaseDate}
+                  onDateChange={setPurchaseDate}
+                  placeholder={t('purchaseDatePlaceholder')}
+                  disabledMatcher={disableFutureDates}
+                  className={cn(comboboxSoftTriggerClass, 'justify-start gap-2 [&_svg]:mr-0 [&_svg]:text-muted-foreground')}
+                />
+              </div>
+            </div>
+
+            {/* Описание */}
+            <div className="grid gap-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="description" className={softLabelClass}>{t('description')}</Label>
+                <span className={cn('text-xs tabular-nums', description.length >= 600 ? 'text-destructive' : 'text-muted-foreground')}>
+                  {description.length}/600
+                </span>
+              </div>
+              <Textarea
+                id="description"
+                variant="soft"
+                placeholder={t('descriptionPlaceholder')}
+                {...register('description', { maxLength: 600 })}
+                rows={3}
+              />
+            </div>
+
+            {/* Options as one grouped list */}
+            <div className={softGroupClass}>
+              <div className={cn('px-4 py-3.5', !selectedFile && 'opacity-60')}>
+                <label
+                  htmlFor="createFirstHistory"
+                  className={cn('flex items-start gap-3', selectedFile ? 'cursor-pointer' : 'cursor-default')}
+                >
+                  <Checkbox
+                    id="createFirstHistory"
+                    checked={createFirstHistory}
+                    disabled={!selectedFile}
+                    onCheckedChange={(checked) => setCreateFirstHistory(!!checked)}
+                    className={softCheckboxClass}
+                  />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-[15px] leading-snug">{t('firstHistory')}</span>
+                    <span className="text-[13px] leading-snug text-muted-foreground">
+                      {selectedFile ? t('firstHistoryHint') : t('firstHistoryNoPhoto')}
+                    </span>
                   </span>
-                  <span className="text-xs text-muted-foreground mt-0.5">
-                    {selectedFile ? t('firstHistoryHint') : t('firstHistoryNoPhoto')}
-                  </span>
-                </div>
-              </label>
-              {createFirstHistory && selectedFile && (
-                <div className="mt-3">
+                </label>
+                {createFirstHistory && selectedFile && (
                   <Textarea
+                    variant="soft"
                     placeholder={t('historyCommentPlaceholder')}
                     value={historyComment}
                     onChange={(e) => setHistoryComment(e.target.value)}
                     rows={2}
                     maxLength={600}
-                    className="focus-visible:ring-0 focus-visible:border-input"
+                    className="mt-3 bg-background dark:bg-white/[0.06]"
                   />
-                </div>
-              )}
-            </div>
+                )}
+              </div>
 
-            {/* Публикация в Telegram-сообщество (только если включена автопубликация) */}
-            {telegramPublishEnabled && (
-              <div
-                className={`rounded-lg border-2 p-3 transition-all ${
-                  publishToTelegram
-                    ? 'border-primary bg-primary/5'
-                    : 'border-dashed border-muted-foreground/30 hover:border-muted-foreground/60'
-                }`}
-              >
-                <label htmlFor="publishToTelegram" className="flex items-center gap-3 cursor-pointer">
+              {/* Публикация в Telegram-сообщество (только если включена автопубликация) */}
+              {telegramPublishEnabled && (
+                <label htmlFor="publishToTelegram" className="flex cursor-pointer items-start gap-3 px-4 py-3.5">
                   <Checkbox
                     id="publishToTelegram"
                     checked={publishToTelegram}
                     onCheckedChange={(checked) => setPublishToTelegram(!!checked)}
+                    className={softCheckboxClass}
                   />
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium leading-tight flex items-center gap-1.5">
-                      <Send className="h-3.5 w-3.5 text-primary" />
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="flex items-center gap-1.5 text-[15px] leading-snug">
+                      <Send className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
                       {t('publishToTelegram')}
                     </span>
-                    <span className="text-xs text-muted-foreground mt-0.5">
-                      {t('publishToTelegramHint')}
-                    </span>
-                  </div>
+                    <span className="text-[13px] leading-snug text-muted-foreground">{t('publishToTelegramHint')}</span>
+                  </span>
                 </label>
-              </div>
-            )}
-
-            {/* Описание */}
-            <div className="grid gap-2">
-              <Label htmlFor="description">{t('description')}</Label>
-              <Textarea
-                id="description"
-                placeholder={t('descriptionPlaceholder')}
-                {...register('description', { maxLength: 600 })}
-                rows={3}
-              />
-              <p className={`text-xs text-right ${description.length >= 600 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                {description.length}/600{description.length >= 600 && ` — ${t('descriptionMaxLength')}`}
-              </p>
+              )}
             </div>
           </div>
 
-          <DialogFooter>
+          {/* Closing is via ×, overlay click or Esc — no separate cancel button */}
+          <DialogFooter className={softDialogFooterClass}>
             <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
+              type="submit"
+              variant={selectedGenusId ? 'flat' : 'flat-muted'}
+              size="field"
+              // flat-muted already reads as "not ready"; don't fade it twice
+              className={cn('w-full', !selectedGenusId && 'disabled:opacity-100')}
+              disabled={isLoading || !selectedGenusId}
             >
-              {t('buttons.cancel')}
-            </Button>
-            <Button type="submit" disabled={isLoading || !selectedGenusId}>
               {isLoading ? t('buttons.adding') : t('buttons.add')}
             </Button>
           </DialogFooter>

@@ -1,8 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useLocale } from 'next-intl';
-import { format } from 'date-fns';
+import { useFormatter, useLocale } from 'next-intl';
 import { ru, enUS } from 'date-fns/locale';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -20,6 +19,7 @@ interface DatePickerProps {
   placeholder?: string;
   disabled?: boolean;
   disabledMatcher?: (date: Date) => boolean;
+  className?: string;
 }
 
 export function DatePicker({
@@ -28,11 +28,13 @@ export function DatePicker({
   placeholder = 'Выберите дату',
   disabled = false,
   disabledMatcher,
+  className,
 }: DatePickerProps) {
   const locale = useLocale();
+  const formatter = useFormatter();
 
+  // Calendar (react-day-picker) needs a date-fns locale object; the label itself uses next-intl
   const dateLocale = locale === 'ru' ? ru : enUS;
-  const dateFormat = locale === 'ru' ? 'dd MMMM yyyy' : 'MMMM dd, yyyy';
 
   const ruWeekDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   const enWeekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -44,13 +46,14 @@ export function DatePicker({
           variant={'outline'}
           className={cn(
             'w-full justify-start text-left font-normal',
-            !date && 'text-muted-foreground'
+            !date && 'text-muted-foreground',
+            className
           )}
           disabled={disabled}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
           {date ? (
-            format(date, dateFormat, { locale: dateLocale })
+            formatter.dateTime(date, { day: 'numeric', month: 'long', year: 'numeric' })
           ) : (
             <span>{placeholder}</span>
           )}

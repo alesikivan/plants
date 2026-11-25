@@ -545,7 +545,7 @@
   "PlantsPage": {
     "header": {
       "title": "Мои растения",
-      "description": "Управляйте своей коллекцией растений"
+      "description": "Вся коллекция в одном месте"
     },
     "tabs": {
       "active": "Активные",
@@ -556,14 +556,15 @@
       "addPlant": "Добавить растение",
       "reorder": "Изменить порядок",
       "save": "Сохранить",
-      "saving": "Сохранение...",
+      "saving": "Сохраняем…",
       "cancel": "Отмена",
       "clearFilters": "Сбросить фильтры",
       "clearSearch": "Очистить фильтры",
-      "clearSearchMobile": "Очистить поиск"
+      "clearSearchMobile": "Очистить поиск",
+      "addPlantShort": "Добавить"
     },
     "search": {
-      "placeholder": "Поиск по названию...",
+      "placeholder": "Найти по названию",
       "allGenus": "Все роды",
       "genusPlaceholder": "Поиск рода...",
       "allShelves": "Все полки",
@@ -575,28 +576,28 @@
       "label": "Фильтры"
     },
     "messages": {
-      "loading": "Загрузка растений...",
-      "dragging": "Перетащите карточки для изменения порядка",
+      "loading": "Загружаем…",
+      "dragging": "Перетаскивайте карточки, чтобы поменять порядок",
       "found": "Найдено: {count}"
     },
     "empty": {
       "noPlants": {
-        "title": "У вас пока нет растений",
-        "description": "Начните отслеживать свою коллекцию, добавив первое растение",
+        "title": "Коллекция пока пуста",
+        "description": "Добавьте первое растение — сфотографируйте его и выберите род и сорт.",
         "button": "Добавить первое растение"
       },
       "emptyArchive": {
-        "title": "Архив пуст",
-        "description": "Здесь будут архивированные растения"
+        "title": "В архиве пусто",
+        "description": "Сюда попадают растения, которые вы убрали из коллекции."
       },
       "noResults": {
-        "title": "Ничего не найдено",
-        "description": "Попробуйте изменить фильтры или поисковый запрос",
+        "title": "Ничего не нашлось",
+        "description": "Попробуйте другой запрос или сбросьте фильтры",
         "button": "Сбросить фильтры"
       },
       "noSaved": {
-        "title": "Нет сохранённых растений",
-        "description": "Сохраняйте понравившиеся растения, нажимая иконку закладки на странице растения"
+        "title": "Пока ничего не сохранено",
+        "description": "Нажмите на закладку на странице чужого растения — и оно появится здесь."
       }
     },
     "toasts": {
@@ -609,53 +610,53 @@
     "title": "Добавить растение",
     "description": "Описание",
     "shelves": "Полки",
-    "shelvesPlaceholder": "Выберите полки...",
+    "shelvesPlaceholder": "Выберите полки",
     "shelvesSearchPlaceholder": "Поиск полки...",
     "shelvesEmpty": "Нет доступных полок",
     "purchaseDate": "Дата покупки",
-    "purchaseDatePlaceholder": "Выберите дату покупки",
-    "photo": "Фото растения",
-    "firstHistory": "Создать первую запись в истории",
-    "firstHistoryHint": "Фото растения будет добавлено в историю",
-    "firstHistoryNoPhoto": "Сначала загрузите фото растения",
-    "historyCommentPlaceholder": "Комментарий к записи (необязательно)...",
-    "descriptionPlaceholder": "Добавьте описание вашего растения...",
+    "purchaseDatePlaceholder": "Когда появилось",
+    "photo": "Фото",
+    "firstHistory": "Сразу добавить запись в историю",
+    "firstHistoryHint": "Фото растения станет первой записью",
+    "firstHistoryNoPhoto": "Сначала добавьте фото",
+    "historyCommentPlaceholder": "Пара слов к записи (необязательно)",
+    "descriptionPlaceholder": "Откуда растение, особенности ухода…",
     "descriptionMaxLength": "достигнут лимит",
     "buttons": {
       "cancel": "Отмена",
       "add": "Добавить",
-      "adding": "Добавление..."
+      "adding": "Добавляем…"
     },
     "toasts": {
-      "success": "Растение успешно добавлено!",
-      "error": "Ошибка при добавлении растения",
+      "success": "Растение добавлено",
+      "error": "Не получилось добавить растение — попробуйте ещё раз",
       "shelvesError": "Ошибка загрузки полок",
       "dateFound": "Дата покупки обновлена по данным фото: {date}",
       "historyError": "Растение создано, но не удалось добавить запись в историю"
     },
-    "publishToTelegram": "Опубликовать в Telegram-сообществе",
-    "publishToTelegramHint": "Снимите галочку, если не хотите публиковать именно это растение"
+    "publishToTelegram": "Показать в Telegram-сообществе",
+    "publishToTelegramHint": "Снимите галочку, если это растение публиковать не нужно"
   },
   "EditPlantModal": {
     "title": "Редактировать растение",
     "description": "Описание",
     "shelves": "Полки",
-    "shelvesPlaceholder": "Выберите полки...",
+    "shelvesPlaceholder": "Выберите полки",
     "shelvesSearchPlaceholder": "Поиск полки...",
     "shelvesEmpty": "Нет доступных полок",
     "purchaseDate": "Дата покупки",
-    "purchaseDatePlaceholder": "Выберите дату покупки",
-    "photo": "Фото растения",
-    "descriptionPlaceholder": "Добавьте описание вашего растения...",
+    "purchaseDatePlaceholder": "Когда появилось",
+    "photo": "Фото",
+    "descriptionPlaceholder": "Откуда растение, особенности ухода…",
     "descriptionMaxLength": "достигнут лимит",
     "buttons": {
       "cancel": "Отмена",
       "save": "Сохранить",
-      "saving": "Сохранение..."
+      "saving": "Сохраняем…"
     },
     "toasts": {
-      "success": "Растение успешно обновлено!",
-      "error": "Ошибка при обновлении растения",
+      "success": "Сохранили изменения",
+      "error": "Не получилось сохранить — попробуйте ещё раз",
       "shelvesError": "Ошибка загрузки полок",
       "loadError": "Ошибка загрузки растения"
     }

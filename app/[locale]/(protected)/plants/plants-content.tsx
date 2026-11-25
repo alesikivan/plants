@@ -5,8 +5,16 @@ import { useTranslations, useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ComboBox } from '@/components/ui/combobox';
-import { Plus, Leaf, Search, X, SlidersHorizontal, Archive, GripVertical, Check, Bookmark } from 'lucide-react';
+import { ComboBox, comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import { Plus, Leaf, Search, X, SlidersHorizontal, Archive, GripVertical, Check, Bookmark, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softEmptyIconClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { plantsApi, Plant, shelvesApi, Shelf, Genus } from '@/lib/api';
 import { bookmarksApi } from '@/lib/api/bookmarks';
 import { AddPlantModal } from '@/components/plants/AddPlantModal';
@@ -27,7 +35,18 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortable';
 
-const COMBOBOX_CLASS = 'h-11 rounded-xl border-2 text-base font-normal';
+const COMBOBOX_CLASS = comboboxSoftTriggerClass;
+
+// Segmented tabs (redesign): active segment on a white pill
+const tabClass = 'flex h-9 items-center gap-2 rounded-lg px-3.5 text-[15px] transition-colors';
+const tabActiveClass = 'bg-background font-medium text-foreground shadow-sm dark:bg-white/[0.12]';
+const tabIdleClass = 'text-muted-foreground hover:text-foreground';
+
+// Empty states share the soft-styles look
+const emptyPanelClass = softEmptyPanelClass;
+const emptyIconClass = softEmptyIconClass;
+const emptyTitleClass = softEmptyTitleClass;
+const emptyTextClass = softEmptyTextClass;
 
 export function PlantsPageContent() {
   const t = useTranslations('PlantsPage');
@@ -335,43 +354,48 @@ export function PlantsPageContent() {
   const canShowSavedAdvancedFilters = savedGenera.length > 1;
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="space-y-5 pt-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">{t('header.title')}</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            {t('header.description')}
-          </p>
+      {/* Title and actions share one row on every screen size */}
+      <div className="flex items-start justify-between gap-3 sm:items-end">
+        <div className="min-w-0">
+          <h1 className="font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
+          <p className="mt-1 text-[15px] text-muted-foreground">{t('header.description')}</p>
         </div>
-        <div className="flex gap-2 w-full sm:w-auto">
+        <div className="flex shrink-0 gap-2">
           {isReorderMode ? (
             <>
               <Button
                 onClick={handleCancelReorder}
-                variant="outline"
-                className="flex-1 sm:flex-none gap-2 transition-all active:scale-95"
+                variant="soft"
+                size="field"
+                className="w-10 gap-2 px-0 sm:w-auto sm:px-4"
                 disabled={isReorderSaving}
+                title={t('buttons.cancel')}
               >
                 <X className="w-4 h-4" />
-                {t('buttons.cancel')}
+                <span className="hidden sm:inline">{t('buttons.cancel')}</span>
               </Button>
               <Button
                 onClick={handleSaveOrder}
-                className="flex-1 sm:flex-none gap-2 transition-all active:scale-95"
+                variant="flat"
+                size="field"
+                className="w-10 gap-2 px-0 sm:w-auto sm:px-4"
                 disabled={isReorderSaving}
+                title={t('buttons.save')}
               >
                 <Check className="w-4 h-4" />
-                {isReorderSaving ? t('buttons.saving') : t('buttons.save')}
+                <span className="hidden sm:inline">{isReorderSaving ? t('buttons.saving') : t('buttons.save')}</span>
               </Button>
             </>
           ) : (
             <>
               {tabMode === 'active' && !hasFilters && plants.length > 1 && (
                 <Button
-                  variant="outline"
+                  variant="soft"
+                  size="field"
                   onClick={() => { setIsReorderMode(true); trackEvent('plants_reorder_started'); }}
-                  className="transition-all active:scale-95 shrink-0 h-11 w-11 p-0 sm:w-auto sm:px-4 sm:gap-2 rounded-xl"
+                  className="w-10 shrink-0 px-0 sm:w-auto sm:gap-2 sm:px-4"
                   title={t('buttons.reorder')}
                 >
                   <GripVertical className="w-4 h-4" />
@@ -379,244 +403,260 @@ export function PlantsPageContent() {
                 </Button>
               )}
               <Button
+                variant="flat"
+                size="field"
                 onClick={() => { setIsModalOpen(true); trackEvent('plant_add_modal_opened', { source: 'list' }); }}
-                className="gap-2 transition-all active:scale-95 flex-1 sm:flex-none"
+                className="gap-1.5 px-3.5 sm:gap-2 sm:px-4"
               >
                 <Plus className="w-4 h-4" />
-                {t('buttons.addPlant')}
+                {/* Short label on phones so it fits next to the title */}
+                <span className="sm:hidden">{t('buttons.addPlantShort')}</span>
+                <span className="hidden sm:inline">{t('buttons.addPlant')}</span>
               </Button>
             </>
           )}
         </div>
       </div>
 
-      {/* Tabs: active / archived / saved */}
-      {!isLoading && (
-        <div className="flex gap-1 p-1 bg-muted rounded-xl w-fit animate-in fade-in duration-300 !mt-2">
-          <button
-            onClick={() => tabMode !== 'active' && handleTabChange('active')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${tabMode === 'active' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            <Leaf className="w-4 h-4 shrink-0" />
-            <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'active' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.active')}</span>
-          </button>
-          <button
-            onClick={() => tabMode !== 'archive' && handleTabChange('archive')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${tabMode === 'archive' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            <Archive className="w-4 h-4 shrink-0" />
-            <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'archive' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.archive')}</span>
-          </button>
-          <button
-            onClick={() => tabMode !== 'saved' && handleTabChange('saved')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${tabMode === 'saved' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            <Bookmark className="w-4 h-4 shrink-0" />
-            <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'saved' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.saved')}</span>
-          </button>
-        </div>
-      )}
-
-      {/* Filters for saved tab */}
-      {!isLoading && tabMode === 'saved' && (
-        <div className="flex flex-col gap-2 animate-in fade-in duration-500 !mt-2">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <Input
-                placeholder={t('search.placeholder')}
-                value={savedSearchQuery}
-                onChange={handleSavedSearchChange}
-                className="pl-9"
-              />
-            </div>
-            {canShowSavedAdvancedFilters ? (
-              <Button
-                variant={hasSavedFilters ? 'default' : 'outline'}
-                onClick={() => setShowFilters((v) => !v)}
-                className="relative shrink-0 h-11 w-11 p-0 rounded-xl"
-                title={t('filters.title')}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                {hasSavedFilters && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-background" />
-                )}
-              </Button>
-            ) : (
-              savedSearchQuery && (
-                <Button
-                  variant="outline"
-                  onClick={clearSavedFilters}
-                  className="shrink-0 h-11 w-11 p-0 rounded-xl"
-                  title={t('buttons.clearSearchMobile')}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              )
-            )}
+      {/* Tabs + search/filters: one row on desktop (expanded filters sit inline between search
+          and the toggle), stacked rows on phones; all controls 40px tall */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-start">
+        {/* Tabs: active / archived / saved */}
+        {!isLoading && (
+          <div className="flex h-10 w-fit shrink-0 gap-0.5 rounded-[10px] bg-muted p-0.5 dark:bg-white/[0.06]">
+            <button
+              onClick={() => tabMode !== 'active' && handleTabChange('active')}
+              className={cn(tabClass, tabMode === 'active' ? tabActiveClass : tabIdleClass)}
+            >
+              <Leaf className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'active' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.active')}</span>
+            </button>
+            <button
+              onClick={() => tabMode !== 'archive' && handleTabChange('archive')}
+              className={cn(tabClass, tabMode === 'archive' ? tabActiveClass : tabIdleClass)}
+            >
+              <Archive className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'archive' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.archive')}</span>
+            </button>
+            <button
+              onClick={() => tabMode !== 'saved' && handleTabChange('saved')}
+              className={cn(tabClass, tabMode === 'saved' ? tabActiveClass : tabIdleClass)}
+            >
+              <Bookmark className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${tabMode === 'saved' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}>{t('tabs.saved')}</span>
+            </button>
           </div>
+        )}
 
-          {showFilters && canShowSavedAdvancedFilters && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
-              <div className="w-full sm:flex-1">
-                <ComboBox
-                  options={savedGenusOptions}
-                  value={savedGenusFilter}
-                  onValueChange={handleSavedGenusChange}
-                  placeholder={t('search.allGenus')}
-                  searchPlaceholder={t('search.genusPlaceholder')}
-                  emptyText={t('search.emptyText')}
-                  onSearchChange={setSavedGenusSearch}
-                  className={COMBOBOX_CLASS}
+        {/* Filters for saved tab */}
+        {!isLoading && tabMode === 'saved' && (
+          <div className="flex min-w-0 flex-col gap-2 lg:flex-1 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-2 lg:contents">
+              <div className="relative flex-1 lg:order-1 lg:min-w-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <Input
+                  placeholder={t('search.placeholder')}
+                  value={savedSearchQuery}
+                  onChange={handleSavedSearchChange}
+                  variant="soft"
+                  className="pl-9"
                 />
               </div>
-
-              {hasSavedFilters && (
-                <>
+              {canShowSavedAdvancedFilters ? (
+                <Button
+                  variant={hasSavedFilters ? 'flat-muted' : 'soft'}
+                  size="field"
+                  onClick={() => setShowFilters((v) => !v)}
+                  className="relative w-10 shrink-0 px-0 lg:order-3"
+                  title={t('filters.title')}
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  {hasSavedFilters && (
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-background" />
+                  )}
+                </Button>
+              ) : (
+                savedSearchQuery && (
                   <Button
-                    variant="ghost"
+                    variant="soft"
+                    size="field"
                     onClick={clearSavedFilters}
-                    className="shrink-0 h-11 w-11 p-0 rounded-xl hidden sm:flex items-center justify-center"
-                    title={t('buttons.clearFilters')}
+                    className="w-10 shrink-0 px-0 lg:order-3"
+                    title={t('buttons.clearSearchMobile')}
                   >
                     <X className="w-4 h-4" />
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={clearSavedFilters}
-                    className="w-full h-11 gap-2 rounded-xl sm:hidden"
-                  >
-                    <X className="w-4 h-4" />
-                    {t('buttons.clearSearch')}
-                  </Button>
-                </>
+                )
               )}
             </div>
-          )}
-        </div>
-      )}
 
-      {/* Filters */}
-      {!isLoading && tabMode !== 'saved' && (
-        <div className="flex flex-col gap-2 animate-in fade-in duration-500 !mt-2">
-          {/* Row 1: search + filter toggle */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-              <Input
-                placeholder={t('search.placeholder')}
-                value={searchQuery}
-                onChange={handleSearchChange}
-                className="pl-9"
-              />
-            </div>
-            {canShowAdvancedFilters ? (
-              <Button
-                variant={hasFilters ? 'default' : 'outline'}
-                onClick={() => setShowFilters((v) => !v)}
-                className="relative shrink-0 h-11 w-11 p-0 rounded-xl"
-                title={t('filters.title')}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                {hasFilters && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-background" />
-                )}
-              </Button>
-            ) : (
-              searchQuery && (
-                <Button
-                  variant="outline"
-                  onClick={clearFilters}
-                  className="shrink-0 h-11 w-11 p-0 rounded-xl"
-                  title={t('buttons.clearSearchMobile')}
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              )
-            )}
-          </div>
-
-          {/* Row 2: filter comboboxes (collapsible) */}
-          {showFilters && canShowAdvancedFilters && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
-              {genera.length > 1 && (
-                <div className="w-full sm:flex-1">
+            {showFilters && canShowSavedAdvancedFilters && (
+              <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200 sm:flex-row sm:items-center lg:order-2 lg:flex-none">
+                <div className="w-full sm:flex-1 lg:w-60 lg:flex-none xl:w-64">
                   <ComboBox
-                    options={genusOptions}
-                    value={genusFilter}
-                    onValueChange={handleGenusChange}
+                    options={savedGenusOptions}
+                    value={savedGenusFilter}
+                    onValueChange={handleSavedGenusChange}
                     placeholder={t('search.allGenus')}
                     searchPlaceholder={t('search.genusPlaceholder')}
                     emptyText={t('search.emptyText')}
-                    onSearchChange={setGenusSearch}
+                    onSearchChange={setSavedGenusSearch}
                     className={COMBOBOX_CLASS}
                   />
                 </div>
-              )}
 
-              {!showArchived && shelves.length > 0 && (
-                <div className="w-full sm:flex-1">
-                  <ComboBox
-                    options={shelfOptions}
-                    value={shelfFilter}
-                    onValueChange={handleShelfChange}
-                    placeholder={t('search.allShelves')}
-                    searchPlaceholder={t('search.shelfPlaceholder')}
-                    emptyText={t('search.emptyText')}
-                    onSearchChange={setShelfSearch}
-                    className={COMBOBOX_CLASS}
-                  />
-                </div>
-              )}
+                {hasSavedFilters && (
+                  <>
+                    <Button
+                      variant="soft"
+                      size="field"
+                      onClick={clearSavedFilters}
+                      className="hidden w-10 shrink-0 items-center justify-center px-0 sm:flex"
+                      title={t('buttons.clearFilters')}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="soft"
+                      size="field"
+                      onClick={clearSavedFilters}
+                      className="w-full gap-2 sm:hidden"
+                    >
+                      <X className="w-4 h-4" />
+                      {t('buttons.clearSearch')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-              {hasFilters && (
-                <>
-                  {/* Desktop: icon only */}
+        {/* Filters */}
+        {!isLoading && tabMode !== 'saved' && (
+          <div className="flex min-w-0 flex-col gap-2 lg:flex-1 lg:flex-row lg:items-center">
+            {/* Row 1: search + filter toggle */}
+            <div className="flex items-center gap-2 lg:contents">
+              <div className="relative flex-1 lg:order-1 lg:min-w-0">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                <Input
+                  placeholder={t('search.placeholder')}
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  variant="soft"
+                  className="pl-9"
+                />
+              </div>
+              {canShowAdvancedFilters ? (
+                <Button
+                  variant={hasFilters ? 'flat-muted' : 'soft'}
+                  size="field"
+                  onClick={() => setShowFilters((v) => !v)}
+                  className="relative w-10 shrink-0 px-0 lg:order-3"
+                  title={t('filters.title')}
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  {hasFilters && (
+                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-background" />
+                  )}
+                </Button>
+              ) : (
+                searchQuery && (
                   <Button
-                    variant="ghost"
+                    variant="soft"
+                    size="field"
                     onClick={clearFilters}
-                    className="shrink-0 h-11 w-11 p-0 rounded-xl hidden sm:flex items-center justify-center"
-                    title={t('buttons.clearFilters')}
+                    className="w-10 shrink-0 px-0 lg:order-3"
+                    title={t('buttons.clearSearchMobile')}
                   >
                     <X className="w-4 h-4" />
                   </Button>
-                  {/* Mobile: full width with text */}
-                  <Button
-                    variant="outline"
-                    onClick={clearFilters}
-                    className="w-full h-11 gap-2 rounded-xl sm:hidden"
-                  >
-                    <X className="w-4 h-4" />
-                    {t('buttons.clearSearch')}
-                  </Button>
-                </>
+                )
               )}
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Row 2: filter comboboxes (collapsible) */}
+            {showFilters && canShowAdvancedFilters && (
+              <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200 sm:flex-row sm:items-center lg:order-2 lg:flex-none">
+                {genera.length > 1 && (
+                  <div className="w-full sm:flex-1 lg:w-60 lg:flex-none xl:w-64">
+                    <ComboBox
+                      options={genusOptions}
+                      value={genusFilter}
+                      onValueChange={handleGenusChange}
+                      placeholder={t('search.allGenus')}
+                      searchPlaceholder={t('search.genusPlaceholder')}
+                      emptyText={t('search.emptyText')}
+                      onSearchChange={setGenusSearch}
+                      className={COMBOBOX_CLASS}
+                    />
+                  </div>
+                )}
+
+                {!showArchived && shelves.length > 0 && (
+                  <div className="w-full sm:flex-1 lg:w-60 lg:flex-none xl:w-64">
+                    <ComboBox
+                      options={shelfOptions}
+                      value={shelfFilter}
+                      onValueChange={handleShelfChange}
+                      placeholder={t('search.allShelves')}
+                      searchPlaceholder={t('search.shelfPlaceholder')}
+                      emptyText={t('search.emptyText')}
+                      onSearchChange={setShelfSearch}
+                      className={COMBOBOX_CLASS}
+                    />
+                  </div>
+                )}
+
+                {hasFilters && (
+                  <>
+                    {/* Desktop: icon only */}
+                    <Button
+                      variant="soft"
+                      size="field"
+                      onClick={clearFilters}
+                      className="hidden w-10 shrink-0 items-center justify-center px-0 sm:flex"
+                      title={t('buttons.clearFilters')}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                    {/* Mobile: full width with text */}
+                    <Button
+                      variant="soft"
+                      size="field"
+                      onClick={clearFilters}
+                      className="w-full gap-2 sm:hidden"
+                    >
+                      <X className="w-4 h-4" />
+                      {t('buttons.clearSearch')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Saved plants */}
       {tabMode === 'saved' && (
         isSavedLoading ? (
-          <div className="flex items-center justify-center h-64 animate-in fade-in duration-500">
-            <div className="text-center space-y-2">
-              <Bookmark className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-              <p className="text-muted-foreground">{t('messages.loading')}</p>
-            </div>
+          <div className="flex h-64 items-center justify-center">
+            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+            <span className="sr-only">{t('messages.loading')}</span>
           </div>
         ) : savedPlants.length === 0 && !hasSavedFilters ? (
-          <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-            <Bookmark className="w-16 h-16 text-muted-foreground/50 mb-4" />
-            <h3 className="text-xl font-semibold mb-2">{t('empty.noSaved.title')}</h3>
-            <p className="text-muted-foreground">{t('empty.noSaved.description')}</p>
+          <div className={emptyPanelClass}>
+            <Bookmark className={emptyIconClass} strokeWidth={1.5} />
+            <h3 className={emptyTitleClass}>{t('empty.noSaved.title')}</h3>
+            <p className={emptyTextClass}>{t('empty.noSaved.description')}</p>
           </div>
         ) : savedPlants.length === 0 && hasSavedFilters ? (
-          <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-            <Search className="w-16 h-16 text-muted-foreground/50 mb-4" />
-            <h3 className="text-xl font-semibold mb-2">{t('empty.noResults.title')}</h3>
-            <p className="text-muted-foreground mb-4">{t('empty.noResults.description')}</p>
-            <Button variant="outline" onClick={clearSavedFilters} className="gap-2">
+          <div className={emptyPanelClass}>
+            <Search className={emptyIconClass} strokeWidth={1.5} />
+            <h3 className={emptyTitleClass}>{t('empty.noResults.title')}</h3>
+            <p className={emptyTextClass}>{t('empty.noResults.description')}</p>
+            <Button variant="soft" size="field" onClick={clearSavedFilters} className={softEmptyPanelButtonClass}>
               <X className="w-4 h-4" />
               {t('empty.noResults.button')}
             </Button>
@@ -626,7 +666,7 @@ export function PlantsPageContent() {
             {hasSavedFilters && !isSavedBusy && (
               <p className="text-sm text-muted-foreground">{t('messages.found', { count: savedPlants.length })}</p>
             )}
-            <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 transition-opacity duration-200 ${isSavedFiltering ? 'opacity-50' : 'opacity-100'}`}>
+            <div className={`grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 transition-opacity duration-200 ${isSavedFiltering ? 'opacity-50' : 'opacity-100'}`}>
               {savedPlants.map((plant) => (
                 <PlantCard
                   key={plant._id}
@@ -641,31 +681,24 @@ export function PlantsPageContent() {
 
       {/* Content */}
       {tabMode !== 'saved' && (isLoading ? (
-        <div className="flex items-center justify-center h-64 animate-in fade-in duration-500">
-          <div className="text-center space-y-2">
-            <Leaf className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-            <p className="text-muted-foreground">{t('messages.loading')}</p>
-          </div>
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+          <span className="sr-only">{t('messages.loading')}</span>
         </div>
       ) : plants.length === 0 && !hasFilters ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
+        <div className={emptyPanelClass}>
           {showArchived ? (
             <>
-              <Archive className="w-16 h-16 text-muted-foreground/50 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">{t('empty.emptyArchive.title')}</h3>
-              <p className="text-muted-foreground">{t('empty.emptyArchive.description')}</p>
+              <Archive className={emptyIconClass} strokeWidth={1.5} />
+              <h3 className={emptyTitleClass}>{t('empty.emptyArchive.title')}</h3>
+              <p className={emptyTextClass}>{t('empty.emptyArchive.description')}</p>
             </>
           ) : (
             <>
-              <Leaf className="w-16 h-16 text-muted-foreground/50 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">{t('empty.noPlants.title')}</h3>
-              <p className="text-muted-foreground mb-6">
-                {t('empty.noPlants.description')}
-              </p>
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                className="gap-2 transition-all active:scale-95"
-              >
+              <Leaf className={emptyIconClass} strokeWidth={1.5} />
+              <h3 className={emptyTitleClass}>{t('empty.noPlants.title')}</h3>
+              <p className={emptyTextClass}>{t('empty.noPlants.description')}</p>
+              <Button variant="flat" size="field" onClick={() => setIsModalOpen(true)} className="mt-6 gap-2">
                 <Plus className="w-4 h-4" />
                 {t('empty.noPlants.button')}
               </Button>
@@ -673,13 +706,11 @@ export function PlantsPageContent() {
           )}
         </div>
       ) : plants.length === 0 && hasFilters ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <Search className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('empty.noResults.title')}</h3>
-          <p className="text-muted-foreground mb-4">
-            {t('empty.noResults.description')}
-          </p>
-          <Button variant="outline" onClick={clearFilters} className="gap-2">
+        <div className={emptyPanelClass}>
+          <Search className={emptyIconClass} strokeWidth={1.5} />
+          <h3 className={emptyTitleClass}>{t('empty.noResults.title')}</h3>
+          <p className={emptyTextClass}>{t('empty.noResults.description')}</p>
+          <Button variant="soft" size="field" onClick={clearFilters} className={softEmptyPanelButtonClass}>
             <X className="w-4 h-4" />
             {t('empty.noResults.button')}
           </Button>
@@ -702,7 +733,7 @@ export function PlantsPageContent() {
               onDragEnd={handleDragEnd}
             >
               <SortableContext items={plants.map((p) => p._id)} strategy={rectSortingStrategy}>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
                   {plants.map((plant) => (
                     <SortablePlantCard key={plant._id} plant={plant} />
                   ))}
@@ -710,7 +741,7 @@ export function PlantsPageContent() {
               </SortableContext>
               <DragOverlay>
                 {activeDragId ? (
-                  <div className="opacity-90 scale-105 shadow-xl rounded-lg">
+                  <div className="scale-105 rounded-xl opacity-90 shadow-xl">
                     <PlantCard plant={plants.find((p) => p._id === activeDragId)!} />
                   </div>
                 ) : null}
@@ -718,7 +749,7 @@ export function PlantsPageContent() {
             </DndContext>
           ) : (
             <div
-              className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 transition-opacity duration-200 ${isBusy ? 'opacity-50' : 'opacity-100'}`}
+              className={`grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 transition-opacity duration-200 ${isBusy ? 'opacity-50' : 'opacity-100'}`}
             >
               {plants.map((plant, index) => (
                 <PlantCard

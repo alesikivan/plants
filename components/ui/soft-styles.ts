@@ -25,3 +25,18 @@ export const softAlertTitleClass = 'font-serif text-xl font-normal leading-tight
 export const softAlertFooterClass = 'flex-row gap-2 sm:space-x-0 [&>*]:mt-0 [&>*]:flex-1';
 // AlertDialogCancel starts from the outline button: drop its border for the soft look
 export const softAlertCancelExtraClass = 'border-0';
+
+// Grouped settings list (rows separated by hairlines) and its checkbox
+export const softGroupClass =
+  'divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]';
+export const softCheckboxClass =
+  'mt-0.5 h-[18px] w-[18px] rounded-[5px] border-foreground/25 data-[state=checked]:border-primary [&_svg]:h-3.5 [&_svg]:w-3.5';
+
+// Empty / "nothing found" states: calm gray panel with a serif title
+export const softEmptyPanelClass =
+  'flex flex-col items-center rounded-2xl bg-muted/60 px-6 py-14 text-center dark:bg-white/[0.04]';
+export const softEmptyIconClass = 'mb-4 h-7 w-7 text-muted-foreground/70';
+export const softEmptyTitleClass = 'font-serif text-xl font-normal';
+export const softEmptyTextClass = 'mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted-foreground';
+// Secondary button placed on the gray panel: white so it doesn't blend in
+export const softEmptyPanelButtonClass = 'mt-6 gap-2 bg-background hover:bg-background/70 dark:bg-white/[0.08] dark:hover:bg-white/[0.12]';

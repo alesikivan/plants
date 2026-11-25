@@ -545,7 +545,7 @@
   "PlantsPage": {
     "header": {
       "title": "My plants",
-      "description": "Manage your plant collection"
+      "description": "Your whole collection in one place"
     },
     "tabs": {
       "active": "Active",
@@ -556,14 +556,15 @@
       "addPlant": "Add plant",
       "reorder": "Reorder",
       "save": "Save",
-      "saving": "Saving...",
+      "saving": "Saving…",
       "cancel": "Cancel",
       "clearFilters": "Clear filters",
       "clearSearch": "Clear filters",
-      "clearSearchMobile": "Clear search"
+      "clearSearchMobile": "Clear search",
+      "addPlantShort": "Add"
     },
     "search": {
-      "placeholder": "Search by name...",
+      "placeholder": "Search by name",
       "allGenus": "All genus",
       "genusPlaceholder": "Search genus...",
       "allShelves": "All shelves",
@@ -575,28 +576,28 @@
       "label": "Filters"
     },
     "messages": {
-      "loading": "Loading plants...",
-      "dragging": "Drag cards to reorder them",
+      "loading": "Loading…",
+      "dragging": "Drag cards to change the order",
       "found": "Found: {count}"
     },
     "empty": {
       "noPlants": {
-        "title": "You don't have any plants yet",
-        "description": "Start tracking your collection by adding your first plant",
-        "button": "Add first plant"
+        "title": "Your collection is empty",
+        "description": "Add your first plant — take a photo and pick the genus and variety.",
+        "button": "Add your first plant"
       },
       "emptyArchive": {
-        "title": "Archive is empty",
-        "description": "Archived plants will appear here"
+        "title": "Nothing in the archive",
+        "description": "Plants you remove from your collection end up here."
       },
       "noResults": {
         "title": "Nothing found",
-        "description": "Try changing your filters or search query",
+        "description": "Try a different search or clear the filters",
         "button": "Clear filters"
       },
       "noSaved": {
-        "title": "No saved plants",
-        "description": "Save plants you like by tapping the bookmark icon on a plant page"
+        "title": "Nothing saved yet",
+        "description": "Tap the bookmark on someone else's plant page and it will show up here."
       }
     },
     "toasts": {
@@ -609,53 +610,53 @@
     "title": "Add plant",
     "description": "Description",
     "shelves": "Shelves",
-    "shelvesPlaceholder": "Select shelves...",
+    "shelvesPlaceholder": "Choose shelves",
     "shelvesSearchPlaceholder": "Search shelf...",
     "shelvesEmpty": "No available shelves",
     "purchaseDate": "Purchase date",
-    "purchaseDatePlaceholder": "Select purchase date",
-    "photo": "Plant photo",
-    "firstHistory": "Create first history entry",
-    "firstHistoryHint": "The plant photo will be added to history",
-    "firstHistoryNoPhoto": "Upload a plant photo first",
-    "historyCommentPlaceholder": "Comment for the entry (optional)...",
-    "descriptionPlaceholder": "Add a description of your plant...",
+    "purchaseDatePlaceholder": "When it arrived",
+    "photo": "Photo",
+    "firstHistory": "Also add a first history entry",
+    "firstHistoryHint": "The plant photo becomes the first entry",
+    "firstHistoryNoPhoto": "Add a photo first",
+    "historyCommentPlaceholder": "A few words for the entry (optional)",
+    "descriptionPlaceholder": "Where it's from, care notes…",
     "descriptionMaxLength": "limit reached",
     "buttons": {
       "cancel": "Cancel",
       "add": "Add",
-      "adding": "Adding..."
+      "adding": "Adding…"
     },
     "toasts": {
-      "success": "Plant added successfully!",
-      "error": "Failed to add plant",
+      "success": "Plant added",
+      "error": "Couldn't add the plant — please try again",
       "shelvesError": "Failed to load shelves",
       "dateFound": "Purchase date updated from photo data: {date}",
       "historyError": "Plant created, but failed to add history entry"
     },
-    "publishToTelegram": "Publish to Telegram community",
-    "publishToTelegramHint": "Uncheck if you don't want to publish this particular plant"
+    "publishToTelegram": "Share in the Telegram community",
+    "publishToTelegramHint": "Uncheck if you'd rather not share this plant"
   },
   "EditPlantModal": {
     "title": "Edit plant",
     "description": "Description",
     "shelves": "Shelves",
-    "shelvesPlaceholder": "Select shelves...",
+    "shelvesPlaceholder": "Choose shelves",
     "shelvesSearchPlaceholder": "Search shelf...",
     "shelvesEmpty": "No available shelves",
     "purchaseDate": "Purchase date",
-    "purchaseDatePlaceholder": "Select purchase date",
-    "photo": "Plant photo",
-    "descriptionPlaceholder": "Add a description of your plant...",
+    "purchaseDatePlaceholder": "When it arrived",
+    "photo": "Photo",
+    "descriptionPlaceholder": "Where it's from, care notes…",
     "descriptionMaxLength": "limit reached",
     "buttons": {
       "cancel": "Cancel",
       "save": "Save",
-      "saving": "Saving..."
+      "saving": "Saving…"
     },
     "toasts": {
-      "success": "Plant updated successfully!",
-      "error": "Failed to update plant",
+      "success": "Changes saved",
+      "error": "Couldn't save — please try again",
       "shelvesError": "Failed to load shelves",
       "loadError": "Failed to load plant"
     }

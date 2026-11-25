@@ -7,6 +7,13 @@ import { useAuthStore } from '@/lib/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ComboBox, comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import {
+  softEmptyIconClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { Leaf, Heart, Plus, Search, X, SlidersHorizontal, GripVertical, Check, Loader2 } from 'lucide-react';
 import { wishlistApi, Wishlist, Genus } from '@/lib/api';
 import { WishlistCard, AddWishlistModal, SortableWishlistCard } from '@/components/wishlist';
@@ -323,10 +330,10 @@ export default function DashboardPage() {
             <span className="sr-only">{t('loading')}</span>
           </div>
         ) : wishlist.length === 0 && !hasFilters ? (
-          <div className="flex flex-col items-center rounded-2xl bg-muted/60 px-6 py-14 text-center dark:bg-white/[0.04]">
-            <Heart className="mb-4 h-7 w-7 text-muted-foreground/70" strokeWidth={1.5} />
-            <h3 className="font-serif text-xl font-normal">{t('emptyWishlist')}</h3>
-            <p className="mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+          <div className={softEmptyPanelClass}>
+            <Heart className={softEmptyIconClass} strokeWidth={1.5} />
+            <h3 className={softEmptyTitleClass}>{t('emptyWishlist')}</h3>
+            <p className={softEmptyTextClass}>
               {t('emptyWishlistDescription')}
             </p>
             <Button variant="flat" size="field" className="mt-6" onClick={() => setIsAddModalOpen(true)}>
@@ -335,11 +342,11 @@ export default function DashboardPage() {
             </Button>
           </div>
         ) : wishlist.length === 0 && hasFilters ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <Search className="mb-3 h-6 w-6 text-muted-foreground/70" strokeWidth={1.5} />
-            <p className="text-[15px] font-medium">{t('nothingFound')}</p>
-            <p className="mb-5 mt-1 text-sm text-muted-foreground">{t('tryChangingQuery')}</p>
-            <Button variant="soft" size="field" onClick={clearFilters} className="gap-2">
+          <div className={softEmptyPanelClass}>
+            <Search className={softEmptyIconClass} strokeWidth={1.5} />
+            <h3 className={softEmptyTitleClass}>{t('nothingFound')}</h3>
+            <p className={softEmptyTextClass}>{t('tryChangingQuery')}</p>
+            <Button variant="soft" size="field" onClick={clearFilters} className={softEmptyPanelButtonClass}>
               <X className="w-4 h-4" />
               {t('clearFilters')}
             </Button>

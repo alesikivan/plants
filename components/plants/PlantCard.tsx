@@ -1,12 +1,12 @@
 'use client';
 
-import { Card, CardContent } from '@/components/ui/card';
 import { Plant, Genus, Variety, getPlantPhotoUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useLocale } from 'next-intl';
 import { getDisplayName } from '@/lib/utils/language';
 import { Leaf, Archive } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 interface PlantCardProps {
   plant: Plant;
@@ -28,38 +28,37 @@ export function PlantCard({ plant, index = 0, href }: PlantCardProps) {
   const photoUrl = getPlantPhotoUrl(plant.photo);
 
   return (
-    <Link href={href ?? `/plants/${plant._id}`}>
-      <div className="group">
-        <div className="aspect-square relative bg-background rounded-lg overflow-hidden mb-3 shadow-sm">
-          {photoUrl ? (
-            <img
-              src={photoUrl}
-              alt={genusName || 'Noname'}
-              className={`w-full h-full object-cover${plant.isArchived ? ' opacity-50' : ''}`}
+    <Link href={href ?? `/plants/${plant._id}`} className="group block">
+      {/* Photo (redesign): rounded, no shadow, gentle zoom on hover — same as wishlist cards */}
+      <div className="relative mb-2.5 aspect-square overflow-hidden rounded-xl bg-muted dark:bg-white/[0.06]">
+        {photoUrl ? (
+          <img
+            src={photoUrl}
+            alt={genusName || 'Noname'}
+            className={cn(
+              'h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]',
+              plant.isArchived && 'opacity-50 grayscale',
+            )}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <Leaf
+              className={cn('h-10 w-10', plant.isArchived ? 'text-muted-foreground/15' : 'text-muted-foreground/30')}
+              strokeWidth={1.25}
             />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-muted/20">
-              <Leaf className={`w-16 h-16${plant.isArchived ? ' text-muted-foreground/10' : ' text-muted-foreground/20'}`} />
-            </div>
-          )}
-          {plant.isArchived && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="bg-background/80 rounded-full p-2">
-                <Archive className="w-6 h-6 text-muted-foreground" />
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="text-center space-y-1">
-          <h3 className="font-medium text-sm text-foreground/90">
-            {genusName || 'Noname'}
-          </h3>
-          {varietyName && (
-            <p className="text-xs text-muted-foreground">
-              {varietyName}
-            </p>
-          )}
-        </div>
+          </div>
+        )}
+        {plant.isArchived && (
+          <div className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-background/85 shadow-sm backdrop-blur-sm dark:bg-black/55">
+            <Archive className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 space-y-0.5 px-0.5">
+        <h3 className={cn('truncate text-sm font-medium', plant.isArchived ? 'text-muted-foreground' : 'text-foreground')}>
+          {genusName || 'Noname'}
+        </h3>
+        {varietyName && <p className="truncate text-[13px] text-muted-foreground">{varietyName}</p>}
       </div>
     </Link>
   );
