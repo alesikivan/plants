@@ -30,37 +30,22 @@ export function handleApiError(error: AxiosError): ApiError {
 export function showErrorToast(error: ApiError) {
   const message = formatErrorMessage(error);
 
-  toast.error(message, {
-    duration: 5000,
-    position: 'top-right',
-    className: 'error-toast',
-    closeButton: true,
-  });
+  toast.error(message, { duration: 5000 });
 }
 
 // Show success toast
 export function showSuccessToast(message: string) {
-  toast.success(message, {
-    duration: 3000,
-    position: 'top-right',
-    closeButton: true,
-  });
+  toast.success(message, { duration: 3000 });
 }
 
 // Show info toast
 export function showInfoToast(message: string) {
-  toast.info(message, {
-    duration: 3000,
-    position: 'top-right',
-    closeButton: true,
-  });
+  toast.info(message, { duration: 3000 });
 }
 
 // Show loading toast
 export function showLoadingToast(message: string = 'Загрузка...') {
-  return toast.loading(message, {
-    position: 'top-right',
-  });
+  return toast.loading(message);
 }
 
 // Dismiss toast

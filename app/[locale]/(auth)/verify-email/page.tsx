@@ -39,8 +39,6 @@ function VerifyEmailContent() {
   return (
     <AuthScreen
       locale={locale}
-      backHref="/login"
-      backLabel={t('backLabel')}
       icon={icon}
       title={t(`${status}.title`)}
       description={t(`${status}.description`)}

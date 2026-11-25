@@ -96,76 +96,83 @@
   }
 }
 
-/* Toast notifications styling */
+/* Toast notifications (sonner) — redesign: neutral card like menus, status color only on the icon.
+   `html` prefix outranks sonner's own [data-sonner-theme] rules regardless of stylesheet order. */
 @layer components {
-  [data-sonner-toast] {
+  html [data-sonner-toaster][data-sonner-theme] {
+    --normal-bg: hsl(var(--popover));
+    --normal-border: hsl(var(--border) / 0.7);
+    --normal-text: hsl(var(--popover-foreground));
+    --border-radius: 12px;
     font-family: inherit;
   }
 
-  [data-sonner-toast][data-styled='true'] {
-    padding: 16px;
+  html.dark [data-sonner-toaster][data-sonner-theme] {
+    --normal-bg: hsl(0 0% 15%);
+    --normal-border: hsl(0 0% 100% / 0.1);
   }
 
-  [data-sonner-toast][data-styled='true'] [data-content] {
-    gap: 8px;
-  }
-
-  [data-sonner-toast][data-styled='true'] [data-title] {
-    font-weight: 600;
+  html [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 40px 12px 14px;
     font-size: 14px;
-    line-height: 1.4;
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.18), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
   }
 
-  [data-sonner-toast][data-styled='true'] [data-description] {
+  html.dark [data-sonner-toaster] [data-sonner-toast][data-styled='true'] {
+    box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.7);
+  }
+
+  html [data-sonner-toaster] [data-sonner-toast] [data-title] {
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  html [data-sonner-toaster] [data-sonner-toast] [data-description] {
+    margin-top: 2px;
     font-size: 13px;
     line-height: 1.5;
-    opacity: 0.9;
+    color: hsl(var(--muted-foreground));
   }
 
-  /* Success toast animation */
-  [data-sonner-toast][data-type='success'] {
-    animation: slideInFromRight 0.3s ease-out;
+  html [data-sonner-toaster] [data-sonner-toast] [data-icon] {
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    color: hsl(var(--muted-foreground));
   }
 
-  /* Error toast animation */
-  [data-sonner-toast][data-type='error'] {
-    animation: shakeAndSlideIn 0.5s ease-out;
-  }
-
-  @keyframes slideInFromRight {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes shakeAndSlideIn {
-    0% {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    50% {
-      transform: translateX(-10px);
-      opacity: 1;
-    }
-    65% {
-      transform: translateX(5px);
-    }
-    80% {
-      transform: translateX(-3px);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
-
-  /* Loading spinner color */
-  [data-sonner-toast][data-type='loading'] [data-icon] {
+  html [data-sonner-toaster] [data-sonner-toast][data-type='success'] [data-icon] {
     color: hsl(var(--primary));
+  }
+
+  html [data-sonner-toaster] [data-sonner-toast][data-type='error'] [data-icon] {
+    color: hsl(var(--destructive));
+  }
+
+  html [data-sonner-toaster] [data-sonner-toast][data-type='warning'] [data-icon] {
+    color: rgb(217 119 6);
+  }
+
+  /* Close button: quiet icon inside the card on the right, not a circle on the corner */
+  html [data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+    left: auto;
+    right: 8px;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    transform: none;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    transition: background-color 150ms, color 150ms;
+  }
+
+  html [data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover {
+    background: hsl(var(--accent));
+    color: hsl(var(--foreground));
   }
 }
 

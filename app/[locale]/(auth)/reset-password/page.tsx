@@ -68,8 +68,6 @@ function ResetPasswordContent() {
     return (
       <AuthScreen
         locale={locale}
-        backHref="/login"
-        backLabel={t('backLogin')}
         icon={<CircleAlert className={cn(authIconClass, 'text-destructive/80')} strokeWidth={1.5} />}
         title={t('titleInvalidLink')}
         description={t('descriptionInvalidLink')}
@@ -85,8 +83,6 @@ function ResetPasswordContent() {
     return (
       <AuthScreen
         locale={locale}
-        backHref="/login"
-        backLabel={t('backLogin')}
         icon={<CircleCheck className={cn(authIconClass, 'text-primary')} strokeWidth={1.5} />}
         title={t('titleSuccess')}
         description={t('descriptionSuccess')}
@@ -101,8 +97,6 @@ function ResetPasswordContent() {
   return (
     <AuthScreen
       locale={locale}
-      backHref="/login"
-      backLabel={t('backLogin')}
       title={t('titleForm')}
       description={t('descriptionForm')}
     >

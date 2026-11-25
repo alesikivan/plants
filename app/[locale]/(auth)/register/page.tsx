@@ -71,8 +71,6 @@ export default function RegisterPage() {
     return (
       <AuthScreen
         locale={locale}
-        backHref="/"
-        backLabel={t('backHome')}
         icon={<MailCheck className={cn(authIconClass, 'text-foreground/80')} strokeWidth={1.5} />}
         title={t('verification.title')}
         description={t.rich('verification.description', {
@@ -93,8 +91,6 @@ export default function RegisterPage() {
   return (
     <AuthScreen
       locale={locale}
-      backHref="/"
-      backLabel={t('backHome')}
       title={t('title')}
       description={t('description')}
     >

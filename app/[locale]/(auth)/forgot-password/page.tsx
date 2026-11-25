@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MailCheck } from 'lucide-react';
 import { AuthScreen } from '@/components/auth/AuthScreen';
-import { authIconClass } from '@/components/auth/auth-styles';
+import { authIconClass, authLinkClass } from '@/components/auth/auth-styles';
 import { Link } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import type { AppLocale } from '@/i18n/routing';
@@ -38,8 +38,6 @@ export default function ForgotPasswordPage() {
   return (
     <AuthScreen
       locale={locale}
-      backHref="/login"
-      backLabel={t('backLogin')}
       icon={sent ? <MailCheck className={cn(authIconClass, 'text-foreground/80')} strokeWidth={1.5} /> : undefined}
       title={sent ? t('titleSent') : t('titleInitial')}
       description={sent ? t('descriptionSent') : t('descriptionInitial')}
@@ -70,6 +68,12 @@ export default function ForgotPasswordPage() {
           >
             {isLoading ? t('submit.loading') : t('submit.default')}
           </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            {t('rememberPrompt')}{' '}
+            <Link href="/login" className={authLinkClass}>
+              {t('loginLink')}
+            </Link>
+          </p>
         </form>
       ) : (
         <Link href="/login" className={cn(buttonVariants({ variant: 'flat', size: 'field' }), 'w-full')}>

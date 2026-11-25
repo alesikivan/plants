@@ -4,6 +4,8 @@ import {useEffect, useState, useTransition} from 'react';
 import {useRouter} from '@/i18n/navigation';
 import type {AppLocale} from '@/i18n/routing';
 import {useAuthStore} from '@/lib/store/authStore';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -51,7 +53,9 @@ export function LocaleSwitcher({locale}: {locale: AppLocale}) {
         });
       }}
     >
-      <SelectTrigger className="h-9 w-[64px] rounded-full border-border bg-background text-xs font-semibold">
+      <SelectTrigger
+        className={cn(buttonVariants({ variant: 'soft', size: 'chip' }), 'w-auto gap-1 border-0 shadow-none')}
+      >
         <SelectValue>{options.find((option) => option.locale === locale)?.shortLabel}</SelectValue>
       </SelectTrigger>
       <SelectContent align="end">

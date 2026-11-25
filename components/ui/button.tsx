@@ -34,6 +34,8 @@
           // Redesign: same height/radius as the soft input
           field: "h-10 rounded-[10px] px-4 text-[15px]",
           chip: "h-8 rounded-lg px-2.5 text-[13px] [&_svg]:size-3.5",
+          // Redesign: larger call-to-action on marketing pages
+          "field-lg": "h-11 rounded-[10px] px-6 text-[15px]",
         },
       },
       defaultVariants: {

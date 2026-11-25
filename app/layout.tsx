@@ -53,10 +53,11 @@ export const metadata: Metadata = {
       sizes: '180x180',
       type: 'image/png',
     },
+    // SVG follows the browser theme (black on light, white on dark); ICO is the fallback (Safari).
+    // Large PNGs live in manifest.json so they don't outrank the SVG in tab icon selection.
     icon: [
-      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
-      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
   },
   formatDetection: {

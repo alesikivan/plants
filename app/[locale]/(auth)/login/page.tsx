@@ -91,8 +91,6 @@ function LoginContent() {
   return (
     <AuthScreen
       locale={locale}
-      backHref="/"
-      backLabel={t('backHome')}
       title={t('title')}
       description={t('description')}
     >

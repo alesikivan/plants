@@ -8,6 +8,9 @@ import {Link} from '@/i18n/navigation';
 
 type Variant = 'nav' | 'hero' | 'final';
 
+// Arrow that nudges right when its button is hovered
+const nudgeArrow = <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />;
+
 export function HomeAuthButtons({ variant }: { variant: Variant }) {
   const t = useTranslations('HomeAuthButtons');
   const user = useAuthStore((state) => state.user);
@@ -15,54 +18,45 @@ export function HomeAuthButtons({ variant }: { variant: Variant }) {
   if (variant === 'nav') {
     if (user) {
       return (
-        <Button asChild size="sm">
+        <Button asChild variant="flat" size="chip">
           <Link href="/feed">{t('openDashboard')}</Link>
         </Button>
       );
     }
     return (
-      <Button asChild size="sm" className="bg-gradient-to-r from-primary to-primary/80 font-semibold">
-        <Link href="/register">{t('headerStartFree')}</Link>
-      </Button>
-    );
-  }
-
-  if (user) {
-    return (
-      <Button asChild size="lg" className={variant === 'hero' ? 'px-10 gap-2' : 'px-12 gap-2'}>
-        <Link href="/feed">
-          {t('openDashboard')} <ArrowRight className="w-4 h-4" />
-        </Link>
-      </Button>
-    );
-  }
-
-  if (variant === 'hero') {
-    return (
       <>
-        <Button asChild size="lg" className="px-12 gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary hover:to-primary font-semibold">
-          <Link href="/register">
-            {t('startFree')} <ArrowRight className="w-4 h-4" />
-          </Link>
+        <Button asChild variant="soft" size="chip">
+          <Link href="/login">{t('login')}</Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="px-10">
-          <Link href="/login">{t('alreadyHaveAccount')}</Link>
+        <Button asChild variant="flat" size="chip">
+          <Link href="/register">{t('headerStartFree')}</Link>
         </Button>
       </>
     );
   }
 
-  // final variant
-  return (
-    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-      <Button asChild size="lg" className="px-12 gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary hover:to-primary font-semibold">
-        <Link href="/register">
-          {t('createAccount')} <ArrowRight className="w-4 h-4" />
+  if (user) {
+    return (
+      <Button asChild variant="flat" size="field-lg" className="group">
+        <Link href="/feed">
+          {t('openDashboard')}
+          {nudgeArrow}
         </Link>
       </Button>
-      <Button asChild size="lg" variant="outline" className="px-12">
-        <Link href="/login">{t('login')}</Link>
+    );
+  }
+
+  return (
+    <>
+      <Button asChild variant="flat" size="field-lg" className="group">
+        <Link href="/register">
+          {variant === 'hero' ? t('startFree') : t('createAccount')}
+          {nudgeArrow}
+        </Link>
       </Button>
-    </div>
+      <Button asChild variant="soft" size="field-lg">
+        <Link href="/login">{variant === 'hero' ? t('alreadyHaveAccount') : t('login')}</Link>
+      </Button>
+    </>
   );
 }
