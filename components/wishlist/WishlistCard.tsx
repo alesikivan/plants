@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { menuItemClass, menuItemDestructiveClass, menuPaddingClass, menuSeparatorClass } from '@/components/ui/menu-styles';
 import { Wishlist, getWishlistPhotoUrl, wishlistApi } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
@@ -110,12 +112,12 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
                 </button>
               </PopoverTrigger>
               <PopoverContent
-                className="w-44 p-1"
+                className={cn('w-44', menuPaddingClass)}
                 align="end"
                 onClick={(e) => e.stopPropagation()}
               >
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted transition-colors"
+                  className={cn(menuItemClass, 'cursor-pointer')}
                   onClick={() => {
                     setIsMenuOpen(false);
                     setIsInfoOpen(true);
@@ -124,9 +126,8 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
                   <Info className="w-4 h-4" />
                   {t('info')}
                 </button>
-                <div className="h-px bg-border my-1" />
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted transition-colors"
+                  className={cn(menuItemClass, 'cursor-pointer')}
                   onClick={() => {
                     setIsMenuOpen(false);
                     setIsEditModalOpen(true);
@@ -136,9 +137,9 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
                   <Pencil className="w-4 h-4" />
                   {t('edit')}
                 </button>
-                <div className="h-px bg-border my-1" />
+                <div className={menuSeparatorClass} />
                 <button
-                  className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm text-destructive hover:bg-destructive/10 transition-colors"
+                  className={cn(menuItemClass, menuItemDestructiveClass, 'cursor-pointer')}
                   onClick={() => {
                     setIsMenuOpen(false);
                     setIsDeleteDialogOpen(true);

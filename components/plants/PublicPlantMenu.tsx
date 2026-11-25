@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { MoreVertical, AlertCircle, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { menuItemClass, menuPaddingClass, menuSurfaceClass } from '@/components/ui/menu-styles';
 import { wishlistApi } from '@/lib/api/wishlist';
 import { Plant, Genus, Variety } from '@/lib/api';
 import {
@@ -141,14 +143,14 @@ export function PublicPlantMenu({ plant, userId, username }: PublicPlantMenuProp
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-max">
+        <div className={cn('absolute right-0 z-50 mt-1.5 min-w-max animate-in fade-in-0 zoom-in-95', menuSurfaceClass, menuPaddingClass)}>
           <button
             onClick={(e) => {
               e.stopPropagation();
               checkAndAddToWishlist();
             }}
             disabled={isLoading}
-            className="w-full px-4 py-2 text-sm text-left text-foreground hover:bg-accent transition-colors rounded-lg first:rounded-t-lg last:rounded-b-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className={cn(menuItemClass, 'cursor-pointer disabled:cursor-not-allowed')}
           >
             {isLoading ? (
               <>

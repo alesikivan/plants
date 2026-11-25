@@ -2,8 +2,17 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import { Providers } from './providers';
+import { Source_Serif_4 } from 'next/font/google';
 import Script from 'next/script';
 import { APP_NAME, APP_URL } from '@/lib/seo';
+
+// Serif for display headings (redesign); exposed as the `font-serif` Tailwind family
+const serif = Source_Serif_4({
+  subsets: ['latin', 'cyrillic'],
+  weight: ['400', '500'],
+  display: 'swap',
+  variable: '--font-serif',
+});
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -71,7 +80,7 @@ export default async function RootLayout({
   const locale = (await headers()).get('x-next-intl-locale') || 'en';
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={serif.variable}>
       <body className="font-sans antialiased">
         <Script id="gtm-script" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':

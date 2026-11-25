@@ -156,56 +156,56 @@
   },
   "RegisterPage": {
     "backHome": "Back to home",
-    "title": "Create account",
-    "description": "Enjoy your plants today",
+    "title": "Let's start your collection",
+    "description": "A couple of details and you can add your first plant",
     "fields": {
       "name": {
         "label": "Name",
-        "placeholder": "nickname"
+        "placeholder": "Choose a name"
       },
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Email"
       },
       "password": {
         "label": "Password",
-        "placeholder": "••••••••"
+        "placeholder": "Create a password"
       },
       "confirmPassword": {
         "label": "Confirm password",
-        "placeholder": "••••••••"
+        "placeholder": "Repeat password"
       }
     },
     "submit": {
       "default": "Create account",
-      "loading": "Creating account..."
+      "loading": "Creating…"
     },
     "loginPrompt": "Already have an account?",
     "loginLink": "Log in",
     "verification": {
-      "title": "Check your email",
-      "description": "We sent a verification email to <email></email>. Follow the link in the email to activate your account.",
-      "hint": "Didn't receive the email? Check your spam folder or",
+      "title": "Check your inbox",
+      "description": "We sent a link to <email></email>. Click it and you're all set.",
+      "hint": "No email? Check spam, or",
       "loginLink": "log in",
-      "loginSuffix": " to request another one."
+      "loginSuffix": " and we'll send another one."
     },
     "errors": {
       "passwordMismatch": "Passwords do not match",
-      "passwordMinLength": "Password must be at least 6 characters long"
+      "passwordMinLength": "Password needs at least 6 characters"
     }
   },
   "LoginPage": {
     "backHome": "Back to home",
-    "title": "Welcome back",
-    "description": "Sign in to your account to continue",
+    "title": "Good to see you again",
+    "description": "Your plants have been waiting",
     "fields": {
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Email"
       },
       "password": {
         "label": "Password",
-        "placeholder": "••••••••"
+        "placeholder": "Password"
       },
       "forgotPassword": "Forgot password?"
     },
@@ -213,13 +213,13 @@
       "default": "Sign in",
       "loading": "Signing in..."
     },
-    "registerPrompt": "Don't have an account?",
-    "registerLink": "Create account",
-    "accountBlocked": "Your account has been blocked by an administrator.",
-    "emailNotVerified": "Email is not verified. Check your inbox or request a new email.",
-    "resendButton": "Resend email",
+    "registerPrompt": "New here?",
+    "registerLink": "Sign up",
+    "accountBlocked": "This account has been blocked by an administrator.",
+    "emailNotVerified": "Almost there — just confirm your email. The message is in your inbox (sometimes it lands in spam).",
+    "resendButton": "Send it again",
     "resendButtonLoading": "Sending...",
-    "resendSuccess": "Email sent!",
+    "resendSuccess": "Sent — check your inbox",
     "successMessage": "Welcome! 🌱",
     "verificationMessages": {
       "verified": "Email verified! You can now log in.",
@@ -228,66 +228,66 @@
   },
   "ForgotPasswordPage": {
     "backLogin": "Back to sign in",
-    "titleInitial": "Password recovery",
-    "descriptionInitial": "Enter your email and we'll send you a link to reset your password",
-    "titleSent": "Check your email",
-    "descriptionSent": "If an account with this email exists, you will receive an email with a password reset link.",
+    "titleInitial": "Forgot your password?",
+    "descriptionInitial": "It happens. Enter your email and we'll send a link to set a new one",
+    "titleSent": "Check your inbox",
+    "descriptionSent": "If that account exists, a reset link is on its way. Sometimes it lands in spam.",
     "fields": {
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Email"
       }
     },
     "submit": {
       "default": "Send link",
-      "loading": "Sending..."
+      "loading": "Sending…"
     },
     "backToLogin": "Back to sign in"
   },
   "ResetPasswordPage": {
     "backLogin": "Back to sign in",
-    "titleForm": "New password",
-    "descriptionForm": "Enter a new password for your account",
-    "titleInvalidLink": "Link is invalid",
-    "descriptionInvalidLink": "The link is invalid or expired. Request a new password reset link.",
-    "titleSuccess": "Password changed",
-    "descriptionSuccess": "Your password has been changed successfully. You can now sign in with your new password.",
+    "titleForm": "Choose a new password",
+    "descriptionForm": "One last step and you're back in",
+    "titleInvalidLink": "This link no longer works",
+    "descriptionInvalidLink": "It's probably expired or already used. Request a new one — it only takes a minute.",
+    "titleSuccess": "Done — password updated",
+    "descriptionSuccess": "You can sign in with your new password.",
     "fields": {
       "password": {
         "label": "New password",
-        "placeholder": "••••••••"
+        "placeholder": "New password"
       },
       "confirmPassword": {
         "label": "Confirm password",
-        "placeholder": "••••••••"
+        "placeholder": "Repeat password"
       }
     },
     "submit": {
       "default": "Save password",
-      "loading": "Saving..."
+      "loading": "Saving…"
     },
-    "requestNewLink": "Request new link",
+    "requestNewLink": "Get a new link",
     "signIn": "Sign in",
     "validationErrors": {
-      "passwordMinLength": "Password must be at least 6 characters long",
-      "passwordMismatch": "Passwords do not match"
+      "passwordMinLength": "Password needs at least 6 characters",
+      "passwordMismatch": "Passwords don't match"
     }
   },
   "VerifyEmailPage": {
     "backLabel": "Back to sign in",
     "loading": {
-      "title": "Verifying email...",
-      "description": "Please wait"
+      "title": "Confirming your email…",
+      "description": "Just a second"
     },
     "success": {
-      "title": "Email verified!",
-      "description": "Thank you for confirming. Your account is activated and you can now sign in."
+      "title": "Email confirmed",
+      "description": "You're all set — sign in and add your first plants."
     },
     "error": {
-      "title": "Invalid link",
-      "description": "The link has expired or has already been used. Sign in and request a new email."
+      "title": "This link no longer works",
+      "description": "It's probably expired or already used. Sign in and we'll send a new one."
     },
-    "button": "Go to sign in"
+    "button": "Sign in"
   },
   "DashboardPage": {
     "quickActions": "Quick actions",

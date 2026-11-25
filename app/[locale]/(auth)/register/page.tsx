@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useAuthStore } from '@/lib/store/authStore';
 import { showErrorToast } from '@/lib/api/error-handler';
@@ -10,9 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail } from 'lucide-react';
-import { AuthPageHeader } from '@/components/auth/AuthPageHeader';
+import { MailCheck } from 'lucide-react';
+import { AuthScreen } from '@/components/auth/AuthScreen';
+import { authIconClass, authLinkClass } from '@/components/auth/auth-styles';
+import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
 import { useLocale } from 'next-intl';
 import type { AppLocale } from '@/i18n/routing';
@@ -29,6 +29,8 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
   const [sentEmail, setSentEmail] = useState('');
+  // Button turns fully green once every field has a value
+  const isFilled = [name, email, password, confirmPassword].every((value) => value.trim() !== '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,131 +69,119 @@ export default function RegisterPage() {
 
   if (verificationSent) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-background to-secondary/30 p-4">
-      <div className="w-full max-w-md space-y-8">
-        <AuthPageHeader locale={locale} backHref="/" backLabel={t('backHome')} />
-
-        <Card className="backdrop-blur-xl">
-          <CardHeader className="text-center space-y-6 pb-6">
-              <div className="flex justify-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center border border-primary/20">
-                  <Mail className="w-8 h-8 text-primary" />
-                </div>
-              </div>
-              <div>
-                <CardTitle>{t('verification.title')}</CardTitle>
-                <CardDescription className="pt-2">
-                  {t.rich('verification.description', {
-                    email: () => <span className="font-medium text-foreground">{sentEmail}</span>,
-                  })}
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardFooter className="flex flex-col space-y-3">
-              <p className="text-xs text-muted-foreground text-center">
-                {t('verification.hint')}{' '}
-                <Link href="/login" className="text-primary hover:underline">
-                  {t('verification.loginLink')}
-                </Link>
-                {t('verification.loginSuffix')}
-              </p>
-            </CardFooter>
-          </Card>
-        </div>
-      </div>
+      <AuthScreen
+        locale={locale}
+        backHref="/"
+        backLabel={t('backHome')}
+        icon={<MailCheck className={cn(authIconClass, 'text-foreground/80')} strokeWidth={1.5} />}
+        title={t('verification.title')}
+        description={t.rich('verification.description', {
+          email: () => <span className="font-medium text-foreground">{sentEmail}</span>,
+        })}
+      >
+        <p className="text-center text-sm text-muted-foreground">
+          {t('verification.hint')}{' '}
+          <Link href="/login" className={authLinkClass}>
+            {t('verification.loginLink')}
+          </Link>
+          {t('verification.loginSuffix')}
+        </p>
+      </AuthScreen>
     );
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-background to-secondary/30 p-4">
-      <div className="w-full max-w-md space-y-8">
-        <AuthPageHeader locale={locale} backHref="/" backLabel={t('backHome')} />
+    <AuthScreen
+      locale={locale}
+      backHref="/"
+      backLabel={t('backHome')}
+      title={t('title')}
+      description={t('description')}
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="name" className="sr-only">
+              {t('fields.name.label')}
+            </Label>
+            <Input
+              id="name"
+              type="text"
+              variant="soft"
+              placeholder={t('fields.name.placeholder')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              disabled={isLoading}
+            />
+          </div>
 
-        <Card className="backdrop-blur-xl">
-          <CardHeader className="text-center space-y-6 pb-8">
-            {/* Logo */}
-            <div className="flex justify-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center border border-primary/20">
-                <Image src="/logo.svg" alt="PlantSheep" width={32} height={32} />
-              </div>
-            </div>
+          <div>
+            <Label htmlFor="email" className="sr-only">
+              {t('fields.email.label')}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              variant="soft"
+              placeholder={t('fields.email.placeholder')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={isLoading}
+            />
+          </div>
 
-            <div>
-              <CardTitle>{t('title')}</CardTitle>
-              <CardDescription className="pt-2">
-                {t('description')}
-              </CardDescription>
-            </div>
-          </CardHeader>
+          <div>
+            <Label htmlFor="password" className="sr-only">
+              {t('fields.password.label')}
+            </Label>
+            <PasswordInput
+              id="password"
+              variant="soft"
+              placeholder={t('fields.password.placeholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              disabled={isLoading}
+            />
+          </div>
 
-          <form onSubmit={handleSubmit}>
-            <CardContent className="space-y-2">
-              <div className="space-y-1">
-                <Label htmlFor="name">{t('fields.name.label')}</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder={t('fields.name.placeholder')}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+          <div>
+            <Label htmlFor="confirmPassword" className="sr-only">
+              {t('fields.confirmPassword.label')}
+            </Label>
+            <PasswordInput
+              id="confirmPassword"
+              variant="soft"
+              placeholder={t('fields.confirmPassword.placeholder')}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              disabled={isLoading}
+            />
+          </div>
+        </div>
 
-              <div className="space-y-1">
-                <Label htmlFor="email">{t('fields.email.label')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t('fields.email.placeholder')}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
+        <div className="space-y-4">
+          <Button
+            type="submit"
+            className="w-full"
+            variant={isFilled ? 'flat' : 'flat-muted'}
+            size="field"
+            disabled={isLoading}
+          >
+            {isLoading ? t('submit.loading') : t('submit.default')}
+          </Button>
 
-              <div className="space-y-1">
-                <Label htmlFor="password">{t('fields.password.label')}</Label>
-                <PasswordInput
-                  id="password"
-                  placeholder={t('fields.password.placeholder')}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label htmlFor="confirmPassword">{t('fields.confirmPassword.label')}</Label>
-                <PasswordInput
-                  id="confirmPassword"
-                  placeholder={t('fields.confirmPassword.placeholder')}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                />
-              </div>
-            </CardContent>
-
-            <CardFooter className="flex flex-col space-y-4 pt-2">
-              <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-                {isLoading ? t('submit.loading') : t('submit.default')}
-              </Button>
-
-              <div className="text-sm text-center text-muted-foreground">
-                {t('loginPrompt')}{' '}
-                <Link href="/login" className="text-primary font-semibold hover:underline">
-                  {t('loginLink')}
-                </Link>
-              </div>
-            </CardFooter>
-          </form>
-        </Card>
-      </div>
-    </div>
+          <p className="text-center text-sm text-muted-foreground">
+            {t('loginPrompt')}{' '}
+            <Link href="/login" className={authLinkClass}>
+              {t('loginLink')}
+            </Link>
+          </p>
+        </div>
+      </form>
+    </AuthScreen>
   );
 }

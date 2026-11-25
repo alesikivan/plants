@@ -156,56 +156,56 @@
   },
   "RegisterPage": {
     "backHome": "На главную",
-    "title": "Создать аккаунт",
-    "description": "Начните работу с Растениями уже сегодня",
+    "title": "Заведём вашу коллекцию",
+    "description": "Пара строк — и можно добавлять первое растение",
     "fields": {
       "name": {
         "label": "Имя",
-        "placeholder": "nickname"
+        "placeholder": "Придумайте имя"
       },
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Электронная почта"
       },
       "password": {
         "label": "Пароль",
-        "placeholder": "••••••••"
+        "placeholder": "Придумайте пароль"
       },
       "confirmPassword": {
         "label": "Подтвердите пароль",
-        "placeholder": "••••••••"
+        "placeholder": "Повторите пароль"
       }
     },
     "submit": {
       "default": "Создать аккаунт",
-      "loading": "Создание аккаунта..."
+      "loading": "Создаём…"
     },
-    "loginPrompt": "Уже есть аккаунт?",
+    "loginPrompt": "Уже с нами?",
     "loginLink": "Войти",
     "verification": {
-      "title": "Проверьте почту",
-      "description": "Письмо с подтверждением отправлено на <email></email>. Перейдите по ссылке в письме для активации аккаунта.",
-      "hint": "Не получили письмо? Проверьте папку «Спам» или",
+      "title": "Загляните в почту",
+      "description": "Мы отправили письмо на <email></email>. Нажмите на ссылку в нём — и всё готово.",
+      "hint": "Письма нет? Загляните в «Спам» или",
       "loginLink": "войдите",
-      "loginSuffix": ", чтобы запросить повторную отправку."
+      "loginSuffix": " — и мы пришлём ещё одно."
     },
     "errors": {
       "passwordMismatch": "Пароли не совпадают",
-      "passwordMinLength": "Пароль должен содержать минимум 6 символов"
+      "passwordMinLength": "Пароль нужен хотя бы из 6 символов"
     }
   },
   "LoginPage": {
     "backHome": "На главную",
-    "title": "С возвращением",
-    "description": "Войдите в свой аккаунт для продолжения",
+    "title": "Рады видеть снова",
+    "description": "Ваши растения уже заждались",
     "fields": {
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Электронная почта"
       },
       "password": {
         "label": "Пароль",
-        "placeholder": "••••••••"
+        "placeholder": "Пароль"
       },
       "forgotPassword": "Забыли пароль?"
     },
@@ -213,13 +213,13 @@
       "default": "Войти",
       "loading": "Вход..."
     },
-    "registerPrompt": "Нет аккаунта?",
-    "registerLink": "Создать аккаунт",
-    "accountBlocked": "Ваш аккаунт был заблокирован администратором.",
-    "emailNotVerified": "Email не подтверждён. Проверьте почту или запросите новое письмо.",
-    "resendButton": "Отправить письмо повторно",
+    "registerPrompt": "Впервые у нас?",
+    "registerLink": "Зарегистрироваться",
+    "accountBlocked": "Этот аккаунт заблокирован администратором.",
+    "emailNotVerified": "Почти готово — осталось подтвердить почту. Письмо уже во входящих, иногда оно попадает в «Спам».",
+    "resendButton": "Отправить ещё раз",
     "resendButtonLoading": "Отправка...",
-    "resendSuccess": "Письмо отправлено!",
+    "resendSuccess": "Отправили, проверьте почту",
     "successMessage": "Добро пожаловать! 🌱",
     "verificationMessages": {
       "verified": "Email подтверждён! Теперь вы можете войти.",
@@ -227,67 +227,67 @@
     }
   },
   "ForgotPasswordPage": {
-    "backLogin": "Назад к входу",
-    "titleInitial": "Восстановление пароля",
-    "descriptionInitial": "Введите ваш email и мы отправим ссылку для сброса пароля",
-    "titleSent": "Проверьте почту",
-    "descriptionSent": "Если аккаунт с такой почтой существует, вы получите письмо со ссылкой для сброса пароля.",
+    "backLogin": "Ко входу",
+    "titleInitial": "Забыли пароль?",
+    "descriptionInitial": "Бывает. Напишите почту — пришлём ссылку, чтобы придумать новый",
+    "titleSent": "Загляните в почту",
+    "descriptionSent": "Если такой аккаунт есть, письмо со ссылкой уже в пути. Иногда оно попадает в «Спам».",
     "fields": {
       "email": {
         "label": "Email",
-        "placeholder": "your@email.com"
+        "placeholder": "Электронная почта"
       }
     },
     "submit": {
-      "default": "Отправить ссылку",
-      "loading": "Отправка..."
+      "default": "Прислать ссылку",
+      "loading": "Отправляем…"
     },
-    "backToLogin": "Вернуться к входу"
+    "backToLogin": "Вернуться ко входу"
   },
   "ResetPasswordPage": {
-    "backLogin": "Назад к входу",
-    "titleForm": "Новый пароль",
-    "descriptionForm": "Введите новый пароль для вашего аккаунта",
-    "titleInvalidLink": "Ссылка недействительна",
-    "descriptionInvalidLink": "Ссылка недействительна или устарела. Запросите новую ссылку для сброса пароля.",
-    "titleSuccess": "Пароль изменён",
-    "descriptionSuccess": "Пароль успешно изменён. Теперь вы можете войти с новым паролем.",
+    "backLogin": "Ко входу",
+    "titleForm": "Придумайте новый пароль",
+    "descriptionForm": "Последний шаг — и снова можно заходить",
+    "titleInvalidLink": "Ссылка больше не работает",
+    "descriptionInvalidLink": "Похоже, она устарела или уже использована. Запросите новую — это минута.",
+    "titleSuccess": "Готово, пароль обновлён",
+    "descriptionSuccess": "Можно входить с новым паролем.",
     "fields": {
       "password": {
         "label": "Новый пароль",
-        "placeholder": "••••••••"
+        "placeholder": "Новый пароль"
       },
       "confirmPassword": {
         "label": "Повторите пароль",
-        "placeholder": "••••••••"
+        "placeholder": "Повторите пароль"
       }
     },
     "submit": {
       "default": "Сохранить пароль",
-      "loading": "Сохранение..."
+      "loading": "Сохраняем…"
     },
-    "requestNewLink": "Запросить новую ссылку",
+    "requestNewLink": "Получить новую ссылку",
     "signIn": "Войти",
     "validationErrors": {
-      "passwordMinLength": "Пароль должен содержать не менее 6 символов",
+      "passwordMinLength": "Пароль нужен хотя бы из 6 символов",
       "passwordMismatch": "Пароли не совпадают"
     }
   },
   "VerifyEmailPage": {
-    "backLabel": "Назад к входу",
+    "backLabel": "Ко входу",
     "loading": {
-      "title": "Подтверждение email...",
-      "description": "Пожалуйста, подождите"
+      "title": "Подтверждаем почту…",
+      "description": "Секунду"
     },
     "success": {
-      "title": "Email подтверждён!",
-      "description": "Спасибо за подтверждение. Ваш аккаунт активирован — теперь вы можете войти."
+      "title": "Почта подтверждена",
+      "description": "Всё готово — можно входить и добавлять первые растения."
     },
     "error": {
-      "title": "Ссылка недействительна",
-      "description": "Ссылка устарела или уже использована. Войдите и запросите новое письмо."
+      "title": "Ссылка больше не работает",
+      "description": "Похоже, она устарела или уже использована. Войдите — и мы пришлём новое письмо."
     },
-    "button": "Перейти к входу"
+    "button": "Войти"
   },
   "DashboardPage": {
     "quickActions": "Быстрые действия",

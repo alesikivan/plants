@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 
@@ -43,11 +45,8 @@ export function AuthPageHeader({ locale, backHref, backLabel }: AuthPageHeaderPr
 
   return (
     <div className="flex items-center justify-between gap-3">
-      <Link
-        href={backHref}
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors gap-2"
-      >
-        <ArrowLeft className="w-4 h-4" />
+      <Link href={backHref} className={cn(buttonVariants({ variant: 'soft', size: 'chip' }), 'gap-1.5')}>
+        <ArrowLeft />
         {backLabel}
       </Link>
 
@@ -62,12 +61,14 @@ export function AuthPageHeader({ locale, backHref, backLabel }: AuthPageHeaderPr
           });
         }}
       >
-        <SelectTrigger className="h-9 w-[64px] rounded-full border-border bg-background text-xs font-semibold">
+        <SelectTrigger
+          className={cn(buttonVariants({ variant: 'soft', size: 'chip' }), 'w-auto gap-1 border-0 shadow-none')}
+        >
           <SelectValue>{options.find((option) => option.locale === locale)?.shortLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent align="end">
           {options.map((option) => (
-            <SelectItem key={option.locale} value={option.locale} className="text-xs font-semibold">
+            <SelectItem key={option.locale} value={option.locale}>
               {option.label}
             </SelectItem>
           ))}

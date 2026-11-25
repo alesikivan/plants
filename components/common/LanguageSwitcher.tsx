@@ -55,7 +55,7 @@ export function LanguageSwitcher({ locale }: LanguageSwitcherProps) {
       </SelectTrigger>
       <SelectContent align="end">
         {options.map((option) => (
-          <SelectItem key={option.locale} value={option.locale} className="text-xs font-semibold">
+          <SelectItem key={option.locale} value={option.locale}>
             {option.label}
           </SelectItem>
         ))}

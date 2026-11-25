@@ -110,11 +110,11 @@ export function ComboBox({
               <div>
                 <CommandEmpty>{emptyText}</CommandEmpty>
                 {onCreateNew && searchValue.trim() && (
-                  <div className="p-1 border-t">
+                  <div className="p-1.5 border-t">
                     <button
                       type="button"
                       onClick={handleCreateNew}
-                      className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-primary hover:bg-accent cursor-pointer"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-primary hover:bg-accent cursor-pointer transition-colors"
                     >
                       <Plus className="h-4 w-4" />
                       {createNewLabel} «{searchValue.trim()}»
@@ -136,7 +136,7 @@ export function ComboBox({
                   >
                     <Check
                       className={cn(
-                        'mr-2 h-4 w-4',
+                        'h-4 w-4',
                         value === option.value ? 'opacity-100' : 'opacity-0'
                       )}
                     />

@@ -10,6 +10,7 @@ const config: Config = {
   theme: {
   	extend: {
   		fontFamily: {
+  			serif: ['var(--font-serif)', 'Georgia', 'serif'],
   			sans: [
   				'-apple-system',
   				'BlinkMacSystemFont',
