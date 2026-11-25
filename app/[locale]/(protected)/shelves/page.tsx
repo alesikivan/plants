@@ -4,11 +4,19 @@ import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Layers, Search, X, GripVertical, Check } from 'lucide-react';
+import { Plus, Layers, Search, X, GripVertical, Check, Loader2 } from 'lucide-react';
+import {
+  softEmptyIconClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { shelvesApi, Shelf } from '@/lib/api';
 import { AddShelfModal } from '@/components/shelves/AddShelfModal';
 import { ShelfCard } from '@/components/shelves/ShelfCard';
 import { SortableShelfCard } from '@/components/shelves/SortableShelfCard';
+import { sortableOverlayClass } from '@/components/ui/sortable-card';
 import { toast } from 'sonner';
 import {
   DndContext,
@@ -126,51 +134,57 @@ export default function ShelvesPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-500">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">{t('header.title')}</h1>
-          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
-            {t('header.description')}
-          </p>
+    <div className="space-y-5 pt-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+      {/* Header: title and actions share one row on every screen size */}
+      <div className="flex items-start justify-between gap-3 sm:items-end">
+        <div className="min-w-0">
+          <h1 className="font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
+          <p className="mt-1 text-[15px] text-muted-foreground">{t('header.description')}</p>
         </div>
         {isReorderMode ? (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex shrink-0 gap-2">
             <Button
-              variant="outline"
+              variant="soft"
+              size="field"
               onClick={handleCancelReorder}
               disabled={isReorderSaving}
-              className="flex-1 sm:flex-none gap-2"
+              className="w-10 gap-2 px-0 sm:w-auto sm:px-4"
+              title={t('buttons.cancelReorder')}
             >
-              <X className="w-4 h-4" />
-              {t('buttons.cancelReorder')}
+              <X className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('buttons.cancelReorder')}</span>
             </Button>
             <Button
+              variant="flat"
+              size="field"
               onClick={handleSaveOrder}
               disabled={isReorderSaving}
-              className="flex-1 sm:flex-none gap-2"
+              className="w-10 gap-2 px-0 sm:w-auto sm:px-4"
+              title={t('buttons.saveOrder')}
             >
-              <Check className="w-4 h-4" />
-              {t('buttons.saveOrder')}
+              <Check className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('buttons.saveOrder')}</span>
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex shrink-0 gap-2">
             {shelves.length > 1 && !searchQuery && (
               <Button
-                variant="outline"
+                variant="soft"
+                size="field"
                 onClick={() => setIsReorderMode(true)}
-                className="h-11 w-11 px-0 sm:w-auto sm:px-6 sm:flex-none gap-2"
+                className="w-10 shrink-0 px-0 sm:w-auto sm:gap-2 sm:px-4"
                 title={t('buttons.reorder')}
               >
-                <GripVertical className="w-4 h-4" />
+                <GripVertical className="h-4 w-4" />
                 <span className="hidden sm:inline">{t('buttons.reorder')}</span>
               </Button>
             )}
-            <Button onClick={() => setIsModalOpen(true)} className="flex-1 sm:flex-none gap-2 transition-all active:scale-95">
-              <Plus className="w-4 h-4" />
-              {t('buttons.createShelf')}
+            <Button variant="flat" size="field" onClick={() => setIsModalOpen(true)} className="gap-1.5 px-3.5 sm:gap-2 sm:px-4">
+              <Plus className="h-4 w-4" />
+              {/* Short label on phones so it fits next to the title */}
+              <span className="sm:hidden">{t('buttons.createShelfShort')}</span>
+              <span className="hidden sm:inline">{t('buttons.createShelf')}</span>
             </Button>
           </div>
         )}
@@ -178,9 +192,10 @@ export default function ShelvesPage() {
 
       {/* Search */}
       {!isReorderMode && !isLoading && shelves.length > 0 && (
-        <div className="relative animate-in fade-in duration-500">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            variant="soft"
             placeholder={t('search.placeholder')}
             value={searchQuery}
             onChange={handleSearchChange}
@@ -189,9 +204,10 @@ export default function ShelvesPage() {
           {searchQuery && (
             <button
               onClick={handleClearSearch}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground dark:hover:bg-white/10"
+              aria-label={t('empty.noResults.button')}
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -199,32 +215,26 @@ export default function ShelvesPage() {
 
       {/* Shelves Grid */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64 animate-in fade-in duration-500">
-          <div className="text-center space-y-2">
-            <Layers className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-            <p className="text-muted-foreground">{t('messages.loading')}</p>
-          </div>
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+          <span className="sr-only">{t('messages.loading')}</span>
         </div>
       ) : shelves.length === 0 && !searchQuery ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <Layers className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('empty.noShelves.title')}</h3>
-          <p className="text-muted-foreground mb-6">
-            {t('empty.noShelves.description')}
-          </p>
-          <Button onClick={() => setIsModalOpen(true)} className="gap-2 transition-all active:scale-95">
+        <div className={softEmptyPanelClass}>
+          <Layers className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('empty.noShelves.title')}</h3>
+          <p className={softEmptyTextClass}>{t('empty.noShelves.description')}</p>
+          <Button variant="flat" size="field" onClick={() => setIsModalOpen(true)} className="mt-6 gap-2">
             <Plus className="w-4 h-4" />
             {t('empty.noShelves.button')}
           </Button>
         </div>
       ) : shelves.length === 0 && searchQuery ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <Search className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('empty.noResults.title')}</h3>
-          <p className="text-muted-foreground mb-4">
-            {t('empty.noResults.description')}
-          </p>
-          <Button variant="outline" onClick={handleClearSearch} className="gap-2">
+        <div className={softEmptyPanelClass}>
+          <Search className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('empty.noResults.title')}</h3>
+          <p className={softEmptyTextClass}>{t('empty.noResults.description')}</p>
+          <Button variant="soft" size="field" onClick={handleClearSearch} className={softEmptyPanelButtonClass}>
             <X className="w-4 h-4" />
             {t('empty.noResults.button')}
           </Button>
@@ -237,7 +247,7 @@ export default function ShelvesPage() {
           onDragEnd={handleDragEnd}
         >
           <SortableContext items={shelves.map((s) => s._id)} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
               {shelves.map((shelf, index) => (
                 <SortableShelfCard key={shelf._id} shelf={shelf} index={index} />
               ))}
@@ -245,7 +255,7 @@ export default function ShelvesPage() {
           </SortableContext>
           <DragOverlay>
             {activeDragId ? (
-              <div className="opacity-90 rotate-2 scale-105 shadow-2xl">
+              <div className={sortableOverlayClass}>
                 <ShelfCard
                   shelf={shelves.find((s) => s._id === activeDragId)!}
                   index={shelves.findIndex((s) => s._id === activeDragId)}
@@ -255,7 +265,7 @@ export default function ShelvesPage() {
           </DragOverlay>
         </DndContext>
       ) : (
-        <div className={`grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 transition-opacity duration-200 ${isFiltering ? 'opacity-50' : 'opacity-100'}`}>
+        <div className={`grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 transition-opacity duration-200 ${isFiltering ? 'opacity-50' : 'opacity-100'}`}>
           {shelves.map((shelf, index) => (
             <ShelfCard key={shelf._id} shelf={shelf} index={index} />
           ))}

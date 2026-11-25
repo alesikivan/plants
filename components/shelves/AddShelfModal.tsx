@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -18,8 +17,16 @@ import { FileInput } from '@/components/ui/file-input';
 import { shelvesApi, plantsApi, Plant, getPlantPhotoUrl } from '@/lib/api';
 import { toast } from 'sonner';
 import { trackEvent } from '@/lib/analytics';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Leaf, Search } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { PlantPickList } from './PlantPickList';
+import {
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
 
@@ -45,9 +52,10 @@ export function AddShelfModal({ open, onOpenChange, onSuccess, editShelf }: AddS
   const language = user?.preferredLanguage || 'ru';
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingPlants, setIsLoadingPlants] = useState(false);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(
-    editShelf?.photo ? `${process.env.NEXT_PUBLIC_API_URL}/shelves/photo/${editShelf.photo}` : null
-  );
+  const initialPhotoPreview = editShelf?.photo
+    ? `${process.env.NEXT_PUBLIC_API_URL}/shelves/photo/${editShelf.photo}`
+    : null;
+  const [photoPreview, setPhotoPreview] = useState<string | null>(initialPhotoPreview);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [plants, setPlants] = useState<Plant[]>([]);
@@ -67,6 +75,8 @@ export function AddShelfModal({ open, onOpenChange, onSuccess, editShelf }: AddS
     if (open) {
       trackEvent(editShelf ? 'shelf_edit_modal_opened' : 'shelf_create_modal_opened');
       loadPlants();
+      // Always start from the shelf's current cover (it may have changed since the last open)
+      setPhotoPreview(initialPhotoPreview);
       // Если редактирование - устанавливаем уже добавленные растения
       if (editShelf?.plants) {
         const validIds = editShelf.plants
@@ -226,157 +236,118 @@ export function AddShelfModal({ open, onOpenChange, onSuccess, editShelf }: AddS
     return displayName.includes(plantSearch.toLowerCase());
   });
 
+  // Any close (×, overlay, Esc) discards unsaved edits; edit mode gets its original photo back
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      reset();
+      setPhotoPreview(initialPhotoPreview);
+      setSelectedFile(null);
+      setRemovePhoto(false);
+      setSelectedPlantIds([]);
+      setPlantSearch('');
+    }
+    onOpenChange(next);
+  };
+
+  const nameLength = nameValue?.length || 0;
+  const isNameFilled = nameLength > 0;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>{editShelf ? t('titleEdit') : t('titleCreate')}</DialogTitle>
-          <DialogDescription>
-            {editShelf ? t('descriptionEdit') : t('descriptionCreate')}
-          </DialogDescription>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>
+            {editShelf ? t('titleEdit') : t('titleCreate')}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid gap-4 py-4">
-            {/* Название полки */}
-            <div className="grid gap-2">
-              <Label htmlFor="name">
-                {t('fields.name.label')} <span className="text-destructive">*</span>
-              </Label>
-              <div className="relative">
+          <div className="grid grid-cols-1 gap-4 py-3">
+            {/* Cover photo tile + name. Phone: name first, then a wide photo band */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <div className="order-last h-24 w-full shrink-0 sm:order-first sm:h-24 sm:w-24">
+                <Label htmlFor="photo" className="sr-only">{t('fields.photo.label')}</Label>
+                <FileInput
+                  id="photo"
+                  variant="soft"
+                  className="h-full"
+                  accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                  onFileChange={handleFileChange}
+                  preview={photoPreview}
+                  onRemove={handleRemovePhoto}
+                  maxSize={5 * 1024 * 1024}
+                  acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP']}
+                />
+              </div>
+              <div className="grid min-w-0 content-start gap-2 sm:flex-1">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="name" className={softLabelClass}>{t('fields.name.label')}</Label>
+                  <span className={cn('text-xs tabular-nums', nameLength > 30 ? 'text-destructive' : 'text-muted-foreground')}>
+                    {nameLength}/30
+                  </span>
+                </div>
                 <Input
                   id="name"
+                  variant="soft"
                   placeholder={t('fields.name.placeholder')}
                   {...register('name', { required: true, maxLength: 30 })}
                 />
-                <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-xs ${(nameValue?.length || 0) > 30 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                  {nameValue?.length || 0}/30
-                </span>
+                {errors.name?.type === 'required' && (
+                  <p className="text-[13px] text-destructive">{t('fields.name.required')}</p>
+                )}
+                {errors.name?.type === 'maxLength' && (
+                  <p className="text-[13px] text-destructive">{t('fields.name.maxLength')}</p>
+                )}
+                <p className="text-[13px] leading-snug text-muted-foreground">{t('fields.photo.helper')}</p>
               </div>
-              {errors.name?.type === 'required' && (
-                <p className="text-sm text-destructive">{t('fields.name.required')}</p>
-              )}
-              {errors.name?.type === 'maxLength' && (
-                <p className="text-sm text-destructive">{t('fields.name.maxLength')}</p>
-              )}
             </div>
 
-            {/* Фото полки */}
+            {/* Plants on this shelf */}
             <div className="grid gap-2">
-              <Label htmlFor="photo">{t('fields.photo.label')} </Label>
-              <FileInput
-                id="photo"
-                accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                onFileChange={handleFileChange}
-                preview={photoPreview}
-                onRemove={handleRemovePhoto}
-                maxSize={5 * 1024 * 1024}
-                acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP']}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('fields.photo.helper')}
-              </p>
-            </div>
-
-            {/* Выбор растений */}
-            <div className="grid gap-2">
-              <Label>{editShelf ? t('plants.manageLabel') : t('plants.addLabel')}</Label>
-                {isLoadingPlants ? (
-                  <div className="flex items-center justify-center py-4">
-                    <Leaf className="w-5 h-5 text-primary/50 animate-pulse" />
-                    <span className="ml-2 text-sm text-muted-foreground">{t('plants.loadingText')}</span>
-                  </div>
-                ) : plants.length === 0 ? (
-                  <div className="text-sm text-muted-foreground py-2 px-3 bg-muted/30 rounded-md">
-                    {t('plants.noPlants')}
-                  </div>
-                ) : (
-                  <>
-                    {/* Поиск */}
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder={t('plants.search.placeholder')}
-                        value={plantSearch}
-                        onChange={(e) => setPlantSearch(e.target.value)}
-                        className="pl-9"
-                      />
-                    </div>
-
-                    {/* Список растений */}
-                    <div className="border rounded-md max-h-60 overflow-y-auto">
-                      {filteredPlants.length === 0 ? (
-                        <div className="p-4 text-center text-sm text-muted-foreground">
-                          {t('plants.notFound')}
-                        </div>
-                      ) : (
-                        <div className="p-2 space-y-2">
-                          {filteredPlants.map((plant) => {
-                            const photoUrl = getPlantPhotoUrl(plant.photo);
-                            return (
-                              <div
-                                key={plant._id}
-                                className="flex items-center space-x-3 p-2 hover:bg-muted/50 rounded-md transition-colors"
-                              >
-                                <Checkbox
-                                  id={`plant-${plant._id}`}
-                                  checked={selectedPlantIds.includes(plant._id)}
-                                  onCheckedChange={() => handlePlantToggle(plant._id)}
-                                />
-                                {/* Фото растения */}
-                                <div className="w-10 h-10 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                                  {photoUrl ? (
-                                    <img
-                                      src={photoUrl}
-                                      alt={getPlantDisplayName(plant)}
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center">
-                                      <Leaf className="w-5 h-5 text-muted-foreground/50" />
-                                    </div>
-                                  )}
-                                </div>
-                                {/* Название */}
-                                <label
-                                  htmlFor={`plant-${plant._id}`}
-                                  className="text-sm flex-1 cursor-pointer"
-                                >
-                                  {getPlantDisplayName(plant)}
-                                </label>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
+              <div className="flex items-center justify-between">
+                <Label className={softLabelClass}>
+                  {editShelf ? t('plants.manageLabel') : t('plants.addLabel')}
+                </Label>
                 {selectedPlantIds.length > 0 && (
-                  <p className="text-xs text-muted-foreground">
+                  <span className="text-xs tabular-nums text-muted-foreground">
                     {t('plants.selectedCount', { count: selectedPlantIds.length })}
-                  </p>
+                  </span>
                 )}
+              </div>
+              {isLoadingPlants ? (
+                <div className="flex justify-center py-6">
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+                  <span className="sr-only">{t('plants.loadingText')}</span>
+                </div>
+              ) : plants.length === 0 ? (
+                <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground dark:bg-white/[0.04]">
+                  {t('plants.noPlants')}
+                </p>
+              ) : (
+                <PlantPickList
+                  plants={filteredPlants}
+                  selectedIds={selectedPlantIds}
+                  onToggle={handlePlantToggle}
+                  getName={getPlantDisplayName}
+                  search={plantSearch}
+                  onSearchChange={setPlantSearch}
+                  searchPlaceholder={t('plants.search.placeholder')}
+                  notFoundText={t('plants.notFound')}
+                  maxHeightClass="max-h-56"
+                />
+              )}
             </div>
           </div>
 
-          <DialogFooter>
+          {/* Closing is via ×, overlay click or Esc — no separate cancel button */}
+          <DialogFooter className={softDialogFooterClass}>
             <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false);
-                reset();
-                setPhotoPreview(null);
-                setSelectedFile(null);
-                setRemovePhoto(false);
-                setSelectedPlantIds([]);
-                setPlantSearch('');
-              }}
-              disabled={isLoading}
+              type="submit"
+              variant={isNameFilled ? 'flat' : 'flat-muted'}
+              size="field"
+              // flat-muted already reads as "not ready"; don't fade it twice
+              className={cn('w-full', !isNameFilled && 'disabled:opacity-100')}
+              disabled={isLoading || !isNameFilled}
             >
-              {t('buttons.cancel')}
-            </Button>
-            <Button type="submit" disabled={isLoading}>
               {isLoading
                 ? (editShelf ? t('buttons.editing') : t('buttons.creating'))
                 : (editShelf ? t('buttons.editButton') : t('buttons.createButton'))}

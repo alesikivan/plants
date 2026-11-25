@@ -21,6 +21,7 @@ import { AddPlantModal } from '@/components/plants/AddPlantModal';
 import { trackEvent } from '@/lib/analytics';
 import { PlantCard } from '@/components/plants/PlantCard';
 import { SortablePlantCard } from '@/components/plants/SortablePlantCard';
+import { sortableOverlayClass } from '@/components/ui/sortable-card';
 import { toast } from 'sonner';
 import {
   DndContext,
@@ -741,7 +742,7 @@ export function PlantsPageContent() {
               </SortableContext>
               <DragOverlay>
                 {activeDragId ? (
-                  <div className="scale-105 rounded-xl opacity-90 shadow-xl">
+                  <div className={sortableOverlayClass}>
                     <PlantCard plant={plants.find((p) => p._id === activeDragId)!} />
                   </div>
                 ) : null}

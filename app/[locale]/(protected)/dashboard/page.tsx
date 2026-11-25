@@ -17,6 +17,7 @@ import {
 import { Leaf, Heart, Plus, Search, X, SlidersHorizontal, GripVertical, Check, Loader2 } from 'lucide-react';
 import { wishlistApi, Wishlist, Genus } from '@/lib/api';
 import { WishlistCard, AddWishlistModal, SortableWishlistCard } from '@/components/wishlist';
+import { sortableOverlayClass } from '@/components/ui/sortable-card';
 import { getDisplayName } from '@/lib/utils/language';
 import { toast } from 'sonner';
 import {
@@ -359,7 +360,7 @@ export default function DashboardPage() {
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={wishlist.map((item) => item._id)} strategy={rectSortingStrategy}>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {wishlist.map((item) => (
                   <SortableWishlistCard
                     key={item._id}
@@ -371,7 +372,7 @@ export default function DashboardPage() {
             </SortableContext>
             <DragOverlay>
               {activeDragId ? (
-                <div className="opacity-90 rotate-2 scale-105 shadow-2xl">
+                <div className={sortableOverlayClass}>
                   <WishlistCard
                     wishlistItem={wishlist.find((item) => item._id === activeDragId)!}
                     onUpdate={handleSuccess}
@@ -381,7 +382,7 @@ export default function DashboardPage() {
             </DragOverlay>
           </DndContext>
         ) : (
-          <div className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 transition-opacity duration-200 ${isBusy ? 'opacity-50' : 'opacity-100'}`}>
+          <div className={`grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 transition-opacity duration-200 ${isBusy ? 'opacity-50' : 'opacity-100'}`}>
             {wishlist.map((item) => (
               <WishlistCard
                 key={item._id}

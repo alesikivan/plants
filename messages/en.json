@@ -440,23 +440,25 @@
   "UsersPage": {
     "header": {
       "title": "Users",
-      "description": "Find and view user profiles"
+      "description": "Plant people whose collections are worth following"
     },
     "search": {
-      "placeholder": "Search by username...",
-      "loading": "Searching...",
-      "submit": "Find"
+      "placeholder": "Search by name",
+      "loading": "Searching…",
+      "submit": "Find",
+      "clear": "Clear search"
     },
     "empty": {
-      "notFound": "Users not found",
-      "noUsers": "No users",
-      "tryChanging": "Try changing your search parameters"
+      "notFound": "No one found",
+      "noUsers": "No one here yet",
+      "tryChanging": "Try a different name"
     },
-    "error": "Failed to load users",
+    "error": "Couldn't load users",
     "sort": {
       "newest": "Newest first",
       "oldest": "Oldest first",
-      "mostPlants": "Most active"
+      "mostPlants": "Most active",
+      "label": "Sort"
     }
   },
   "AdminUsersPage": {
@@ -827,32 +829,33 @@
   "ShelvesPage": {
     "header": {
       "title": "My shelves",
-      "description": "Organize your plants by shelves"
+      "description": "Arrange your plants the way they sit at home"
     },
     "buttons": {
       "createShelf": "Create shelf",
       "reorder": "Reorder",
       "saveOrder": "Save",
-      "cancelReorder": "Cancel"
+      "cancelReorder": "Cancel",
+      "createShelfShort": "Create"
     },
     "search": {
-      "placeholder": "Search by shelf name..."
+      "placeholder": "Find a shelf"
     },
     "messages": {
-      "loading": "Loading shelves...",
-      "loadError": "Failed to load shelves",
+      "loading": "Loading…",
+      "loadError": "Couldn't load shelves",
       "orderSaved": "Order saved",
-      "saveOrderError": "Failed to save order"
+      "saveOrderError": "Couldn't save the order"
     },
     "empty": {
       "noShelves": {
-        "title": "You don't have any shelves yet",
-        "description": "Create your first shelf to organize your plants",
+        "title": "No shelves yet",
+        "description": "Windowsill, balcony, plant stand — create your first shelf and put plants on it.",
         "button": "Create first shelf"
       },
       "noResults": {
         "title": "Nothing found",
-        "description": "Try changing your search query",
+        "description": "Try a different name",
         "button": "Clear search"
       }
     }
@@ -906,65 +909,66 @@
     "descriptionEdit": "Change shelf information",
     "fields": {
       "name": {
-        "label": "Shelf name",
-        "placeholder": "Shelf №1",
-        "required": "This field is required",
-        "maxLength": "Maximum 20 characters"
+        "label": "Name",
+        "placeholder": "e.g. Kitchen windowsill",
+        "required": "Give it a name",
+        "maxLength": "30 characters max"
       },
       "photo": {
         "label": "Shelf photo",
-        "helper": "If no photo is uploaded, the first 3 plants from this shelf will be displayed"
+        "helper": "Without a photo, the cover shows the first plants on the shelf"
       }
     },
     "plants": {
-      "manageLabel": "Manage plants",
-      "addLabel": "Add plants",
+      "manageLabel": "Plants on this shelf",
+      "addLabel": "Plants on this shelf",
       "loadError": "Failed to load plants",
       "loadingText": "Loading plants...",
-      "noPlants": "You don't have any plants without a shelf",
+      "noPlants": "No plants without a shelf yet",
       "search": {
-        "placeholder": "Search plants..."
+        "placeholder": "Find a plant"
       },
       "notFound": "Nothing found",
-      "selectedCount": "Plants selected: {count}"
+      "selectedCount": "Selected: {count}"
     },
     "invalidFileType": "Only images are allowed (JPG, JPEG, PNG, GIF, WebP)",
     "buttons": {
       "cancel": "Cancel",
       "createButton": "Create",
       "editButton": "Save",
-      "creating": "Creating...",
-      "editing": "Saving..."
+      "creating": "Creating…",
+      "editing": "Saving…"
     },
     "toasts": {
-      "createSuccess": "Shelf created successfully!",
-      "createError": "Error creating shelf",
-      "editSuccess": "Shelf updated successfully!",
-      "editError": "Error updating shelf"
+      "createSuccess": "Shelf created",
+      "createError": "Couldn't create the shelf — please try again",
+      "editSuccess": "Changes saved",
+      "editError": "Couldn't save — please try again"
     }
   },
   "ManagePlantsModal": {
-    "title": "Manage plants on shelf",
-    "description": "Select plants for shelf \"{shelfName}\"",
+    "title": "Plants on this shelf",
+    "description": "Tick what lives on “{shelfName}”",
     "stats": {
       "selected": "Plants selected:",
-      "available": "Available:"
+      "available": "Available:",
+      "summary": "{selected} of {total} selected"
     },
     "search": {
-      "placeholder": "Search plants..."
+      "placeholder": "Find a plant"
     },
-    "loadingText": "Loading plants...",
-    "noPlants": "You don't have any available plants",
+    "loadingText": "Loading…",
+    "noPlants": "No plants yet",
     "notFound": "Nothing found",
     "buttons": {
       "cancel": "Cancel",
       "save": "Save",
-      "saving": "Saving..."
+      "saving": "Saving…"
     },
     "toasts": {
       "updated": "Updated plants: {count}",
-      "noChanges": "No changes",
-      "updateError": "Error updating plants"
+      "noChanges": "Nothing changed",
+      "updateError": "Couldn't save — please try again"
     }
   },
   "FeedPage": {
@@ -1528,5 +1532,9 @@
   },
   "AuthScreen": {
     "homeLink": "Back to home"
+  },
+  "ShelfCard": {
+    "plantsCount": "{count, plural, one {# plant} other {# plants}}",
+    "empty": "Empty for now"
   }
 }

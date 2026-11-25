@@ -20,27 +20,27 @@ export function Pagination({ page, pageSize, total, onPageChange }: PaginationPr
   const to = Math.min(page * pageSize, total);
 
   return (
-    <div className="flex items-center justify-between px-2 py-3">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex items-center justify-between gap-3 py-3">
+      <p className="text-[13px] tabular-nums text-muted-foreground">
         {t('range', { from, to, total })}
       </p>
       <div className="flex items-center gap-1">
         <Button
-          variant="outline"
-          size="icon"
-          className="h-8 w-8"
+          variant="soft"
+          size="chip"
+          className="w-8 px-0"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft className="w-4 h-4" />
         </Button>
-        <span className="text-sm px-2">
+        <span className="px-2 text-[13px] tabular-nums text-muted-foreground">
           {page} / {totalPages}
         </span>
         <Button
-          variant="outline"
-          size="icon"
-          className="h-8 w-8"
+          variant="soft"
+          size="chip"
+          className="w-8 px-0"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >

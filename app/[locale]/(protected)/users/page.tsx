@@ -1,26 +1,37 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { User, Leaf, Layers, Search, Users as UsersIcon, X, ArrowUpDown, Clock, History, TrendingUp } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { User, Leaf, Layers, Search, Users as UsersIcon, X, ArrowUpDown, Clock, History, TrendingUp, Loader2 } from 'lucide-react';
 import { usersApi, UserProfileWithStats } from '@/lib/api';
 import { getAvatarUrl } from '@/lib/api/users';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { trackEvent } from '@/lib/analytics';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import {
+  softEmptyIconClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { Pagination } from '@/components/ui/pagination';
 
 type SortOption = 'newest' | 'oldest' | 'mostPlants';
 
 const PAGE_SIZE = 24;
 
+const SORT_OPTIONS = [
+  { value: 'mostPlants', icon: TrendingUp },
+  { value: 'newest', icon: Clock },
+  { value: 'oldest', icon: History },
+] as const;
+
 export default function UsersPage() {
-  const router = useRouter();
   const t = useTranslations('UsersPage');
   const [users, setUsers] = useState<UserProfileWithStats[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,146 +91,134 @@ export default function UsersPage() {
 
   if (isLoading && users.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="text-center space-y-2">
-          <UsersIcon className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-          <p className="text-muted-foreground">{t('search.loading')}...</p>
-        </div>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+        <span className="sr-only">{t('search.loading')}</span>
       </div>
     );
   }
 
+  const activeSort = SORT_OPTIONS.find((option) => option.value === sortBy) ?? SORT_OPTIONS[0];
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-5 pt-6">
       {/* Header */}
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight">{t('header.title')}</h1>
-          <p className="text-lg text-muted-foreground mt-2">
-            {t('header.description')}
-          </p>
-        </div>
-
-        {/* Search Bar + Sort */}
-        <div className="flex gap-2">
-          <form onSubmit={handleSearch} className="flex gap-2 flex-1">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder={t('search.placeholder')}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-            <Button type="submit" disabled={isSearching} size="icon" className="sm:w-auto sm:px-6">
-              <Search className="w-4 h-4" />
-              <span className="hidden sm:inline">{isSearching ? t('search.loading') : t('search.submit')}</span>
-            </Button>
-          </form>
-
-          <Select value={sortBy} onValueChange={(v) => handleSortChange(v as SortOption)}>
-            <SelectTrigger className="h-11 w-11 justify-center px-0 rounded-xl shrink-0 [&>svg:last-child]:hidden">
-              <ArrowUpDown className="w-4 h-4" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="mostPlants" textValue={t('sort.mostPlants')}>
-                <span className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 shrink-0" />
-                  {t('sort.mostPlants')}
-                </span>
-              </SelectItem>
-              <SelectItem value="newest" textValue={t('sort.newest')}>
-                <span className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 shrink-0" />
-                  {t('sort.newest')}
-                </span>
-              </SelectItem>
-              <SelectItem value="oldest" textValue={t('sort.oldest')}>
-                <span className="flex items-center gap-2">
-                  <History className="w-4 h-4 shrink-0" />
-                  {t('sort.oldest')}
-                </span>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <div>
+        <h1 className="font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
+        <p className="mt-1 text-[15px] text-muted-foreground">{t('header.description')}</p>
       </div>
 
-      {/* Users Grid */}
-      {users.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12">
-            <UsersIcon className="w-16 h-16 text-muted-foreground/50 mb-4" />
-            <p className="text-lg font-medium text-muted-foreground">
-              {searchQuery ? t('empty.notFound') : t('empty.noUsers')}
-            </p>
+      {/* Search + sort: one 40px row */}
+      <div className="flex gap-2">
+        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="text"
+              variant="soft"
+              placeholder={t('search.placeholder')}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 pr-10"
+            />
             {searchQuery && (
-              <p className="text-sm text-muted-foreground mt-2">
-                {t('empty.tryChanging')}
-              </p>
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground dark:hover:bg-white/10"
+                aria-label={t('search.clear')}
+              >
+                <X className="h-4 w-4" />
+              </button>
             )}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3 !mt-2">
-          {users.map((user) => (
-            <Card
-              key={user.id}
-              className="transition-all hover:border-primary/50 cursor-pointer p-3"
-              onClick={() => { trackEvent('user_profile_visited', { from: 'users_page' }); router.push(`/profile/${user.id}`); }}
-            >
-              <div className="flex items-center justify-between space-x-3">
-                {/* User Info */}
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center flex-shrink-0">
-                    {user.avatar ? (
-                      <Image
-                        src={getAvatarUrl(user.avatar)!}
-                        alt={user.name}
-                        width={40}
-                        height={40}
-                        className="w-full h-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <User className="w-5 h-5 text-muted-foreground" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium truncate" title={user.name}>
-                      {user.name.length > 16 ? `${user.name.slice(0, 16)}...` : user.name}
-                    </p>
-                  </div>
-                </div>
+          </div>
+          <Button
+            type="submit"
+            variant="soft"
+            size="field"
+            disabled={isSearching}
+            className="w-10 shrink-0 px-0 sm:w-auto sm:gap-2 sm:px-4"
+            title={t('search.submit')}
+          >
+            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            <span className="hidden sm:inline">{t('search.submit')}</span>
+          </Button>
+        </form>
 
-                {/* Stats */}
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1.5">
-                    <Leaf className="w-4 h-4" />
-                    <span>{user.stats.totalPlants}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Layers className="w-4 h-4" />
-                    <span>{user.stats.totalShelves}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <User className="w-4 h-4" />
-                    <span>{user.stats.followersCount}</span>
-                  </div>
-                </div>
+        <Select value={sortBy} onValueChange={(v) => handleSortChange(v as SortOption)}>
+          <SelectTrigger
+            className={cn(
+              buttonVariants({ variant: 'soft', size: 'field' }),
+              'w-10 shrink-0 justify-center gap-2 border-0 px-0 shadow-none sm:w-auto sm:px-4 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block',
+            )}
+            aria-label={t('sort.label')}
+          >
+            <ArrowUpDown className="h-4 w-4" />
+            {/* div, not span: SelectTrigger's [&>span]:line-clamp-1 would override `hidden` on phones */}
+            <div className="hidden sm:block">{t(`sort.${activeSort.value}`)}</div>
+          </SelectTrigger>
+          <SelectContent align="end">
+            {SORT_OPTIONS.map(({ value, icon: Icon }) => (
+              <SelectItem key={value} value={value} textValue={t(`sort.${value}`)}>
+                <span className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {t(`sort.${value}`)}
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Users */}
+      {users.length === 0 ? (
+        <div className={softEmptyPanelClass}>
+          <UsersIcon className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{searchQuery ? t('empty.notFound') : t('empty.noUsers')}</h3>
+          {searchQuery && <p className={softEmptyTextClass}>{t('empty.tryChanging')}</p>}
+        </div>
+      ) : (
+        <div className={cn('grid gap-2 transition-opacity duration-200 md:grid-cols-2 lg:grid-cols-3', isLoading && 'opacity-50')}>
+          {users.map((user) => (
+            <Link
+              key={user.id}
+              href={`/profile/${user.id}`}
+              onClick={() => trackEvent('user_profile_visited', { from: 'users_page' })}
+              className="group flex items-center gap-3 rounded-xl bg-muted/60 px-3.5 py-3 transition-colors hover:bg-muted dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+            >
+              {/* Brand-tinted circle so avatars don't melt into the gray row */}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 dark:bg-primary/20">
+                {user.avatar ? (
+                  <Image
+                    src={getAvatarUrl(user.avatar)!}
+                    alt={user.name}
+                    width={40}
+                    height={40}
+                    className="h-full w-full object-cover"
+                    unoptimized
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-primary" strokeWidth={1.75} />
+                )}
               </div>
-            </Card>
+              <p className="min-w-0 flex-1 truncate text-[15px] font-medium" title={user.name}>{user.name}</p>
+
+              {/* Stats: plants · shelves · followers */}
+              <div className="flex shrink-0 items-center gap-3 text-[13px] tabular-nums text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Leaf className="h-4 w-4" strokeWidth={1.75} />
+                  {user.stats.totalPlants}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Layers className="h-4 w-4" strokeWidth={1.75} />
+                  {user.stats.totalShelves}
+                </span>
+                <span className="flex items-center gap-1">
+                  <User className="h-4 w-4" strokeWidth={1.75} />
+                  {user.stats.followersCount}
+                </span>
+              </div>
+            </Link>
           ))}
         </div>
       )}

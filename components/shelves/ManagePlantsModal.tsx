@@ -10,13 +10,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { shelvesApi, plantsApi, Plant, getPlantPhotoUrl } from '@/lib/api';
 import { toast } from 'sonner';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Leaf, Search } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { PlantPickList } from './PlantPickList';
+import {
+  softDialogContentClass,
+  softDialogDescriptionClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+} from '@/components/ui/soft-styles';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
 
@@ -132,116 +137,58 @@ export function ManagePlantsModal({ open, onOpenChange, onSuccess, shelf }: Mana
     return displayName.includes(plantSearch.toLowerCase());
   });
 
+  // Any close (×, overlay, Esc) discards the unsaved selection; it is restored from the shelf on open
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setSelectedPlantIds([]);
+      setPlantSearch('');
+    }
+    onOpenChange(next);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className={softDialogContentClass}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
+          <DialogDescription className={softDialogDescriptionClass}>
             {t('description', { shelfName: shelf.name })}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-4">
-          {/* Статистика */}
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-            <div className="text-sm">
-              <span className="font-medium">{t('stats.selected')}</span>
-              <span className="ml-2 text-primary font-semibold">{selectedPlantIds.length}</span>
-            </div>
-            <div className="text-sm text-muted-foreground">
-              {t('stats.available')} {plants.length}
-            </div>
-          </div>
-
-          {/* Поиск и список */}
+        <div className="grid gap-2 py-3">
           {isLoadingPlants ? (
-            <div className="flex items-center justify-center py-8">
-              <Leaf className="w-5 h-5 text-primary/50 animate-pulse" />
-              <span className="ml-2 text-sm text-muted-foreground">{t('loadingText')}</span>
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+              <span className="sr-only">{t('loadingText')}</span>
             </div>
           ) : plants.length === 0 ? (
-            <div className="text-sm text-muted-foreground py-8 px-3 bg-muted/30 rounded-md text-center">
+            <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">
               {t('noPlants')}
-            </div>
+            </p>
           ) : (
             <>
-              {/* Поиск */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder={t('search.placeholder')}
-                  value={plantSearch}
-                  onChange={(e) => setPlantSearch(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-
-              {/* Список растений */}
-              <div className="border rounded-md max-h-96 overflow-y-auto">
-                {filteredPlants.length === 0 ? (
-                  <div className="p-4 text-center text-sm text-muted-foreground">
-                    {t('notFound')}
-                  </div>
-                ) : (
-                  <div className="p-2 space-y-2">
-                    {filteredPlants.map((plant) => {
-                      const photoUrl = getPlantPhotoUrl(plant.photo);
-                      return (
-                        <div
-                          key={plant._id}
-                          className="flex items-center space-x-3 p-2 hover:bg-muted/50 rounded-md transition-colors"
-                        >
-                          <Checkbox
-                            id={`plant-${plant._id}`}
-                            checked={selectedPlantIds.includes(plant._id)}
-                            onCheckedChange={() => handlePlantToggle(plant._id)}
-                          />
-                          {/* Фото растения */}
-                          <div className="w-12 h-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
-                            {photoUrl ? (
-                              <img
-                                src={photoUrl}
-                                alt={getPlantDisplayName(plant)}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center">
-                                <Leaf className="w-6 h-6 text-muted-foreground/50" />
-                              </div>
-                            )}
-                          </div>
-                          {/* Название */}
-                          <label
-                            htmlFor={`plant-${plant._id}`}
-                            className="text-sm flex-1 cursor-pointer"
-                          >
-                            {getPlantDisplayName(plant)}
-                          </label>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <PlantPickList
+                plants={filteredPlants}
+                selectedIds={selectedPlantIds}
+                onToggle={handlePlantToggle}
+                getName={getPlantDisplayName}
+                search={plantSearch}
+                onSearchChange={setPlantSearch}
+                searchPlaceholder={t('search.placeholder')}
+                notFoundText={t('notFound')}
+                maxHeightClass="max-h-[50svh]"
+              />
+              <p className="text-right text-xs tabular-nums text-muted-foreground">
+                {t('stats.summary', { selected: selectedPlantIds.length, total: plants.length })}
+              </p>
             </>
           )}
         </div>
 
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              onOpenChange(false);
-              setSelectedPlantIds([]);
-              setPlantSearch('');
-            }}
-            disabled={isLoading}
-          >
-            {t('buttons.cancel')}
-          </Button>
-          <Button onClick={onSubmit} disabled={isLoading}>
+        {/* Closing is via ×, overlay click or Esc — no separate cancel button */}
+        <DialogFooter className={softDialogFooterClass}>
+          <Button type="button" variant="flat" size="field" className="w-full" onClick={onSubmit} disabled={isLoading}>
             {isLoading ? t('buttons.saving') : t('buttons.save')}
           </Button>
         </DialogFooter>
