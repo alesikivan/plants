@@ -6,12 +6,15 @@ import { SocialLink } from '@/lib/types/user';
 import { SocialLinkItem } from './SocialLinkItem';
 import { AddSocialLinkDialog } from './AddSocialLinkDialog';
 import { Loader2 } from 'lucide-react';
+import { softGroupClass } from '@/components/ui/soft-styles';
 
 interface SocialLinksSectionProps {
   socialLinks: SocialLink[];
   onUpdate?: (socialLinks: SocialLink[]) => Promise<void>;
   isReadOnly?: boolean;
 }
+
+const MAX_LINKS = 4;
 
 export function SocialLinksSection({
   socialLinks = [],
@@ -52,44 +55,39 @@ export function SocialLinksSection({
     }
   };
 
-  const existingTypes = links.map((link) => link.type);
-
-  if (isReadOnly && links.length === 0) {
-    return null;
+  // Public profile: just a row of chips
+  if (isReadOnly) {
+    if (links.length === 0) return null;
+    return (
+      <div className="flex flex-wrap gap-2">
+        {links.map((link, index) => (
+          <SocialLinkItem key={`${link.type}-${index}`} link={link} onUpdate={() => {}} onDelete={() => {}} isReadOnly />
+        ))}
+      </div>
+    );
   }
 
+  // Own profile: grouped rows + "add" row at the bottom
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        {!isReadOnly && links.length < 4 && (
-          <AddSocialLinkDialog
-            existingTypes={existingTypes}
-            onAdd={handleAddLink}
+    <div>
+      <div className={softGroupClass}>
+        {links.map((link, index) => (
+          <SocialLinkItem
+            key={`${link.type}-${index}`}
+            link={link}
+            onUpdate={(updatedLink) => handleUpdateLink(index, updatedLink)}
+            onDelete={() => handleDeleteLink(index)}
           />
-        )}
-        {isSaving && (
-          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            {t('saving')}
-          </div>
+        ))}
+        {links.length < MAX_LINKS && (
+          <AddSocialLinkDialog existingTypes={links.map((link) => link.type)} onAdd={handleAddLink} />
         )}
       </div>
 
-      {links.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400 py-2">
-          {t('empty')}
-        </p>
-      ) : (
-        <div className="divide-y divide-gray-100 dark:divide-gray-700">
-          {links.map((link, index) => (
-            <SocialLinkItem
-              key={`${link.type}-${index}`}
-              link={link}
-              onUpdate={(updatedLink) => handleUpdateLink(index, updatedLink)}
-              onDelete={() => handleDeleteLink(index)}
-              isReadOnly={isReadOnly}
-            />
-          ))}
+      {isSaving && (
+        <div className="mt-2 flex items-center gap-1.5 px-1 text-[13px] text-muted-foreground">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          {t('saving')}
         </div>
       )}
     </div>

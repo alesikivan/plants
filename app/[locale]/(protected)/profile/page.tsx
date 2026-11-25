@@ -2,11 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations, useLocale, useFormatter } from 'next-intl';
 import { useAuthStore } from '@/lib/store/authStore';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { User, Mail, Shield, Calendar, Languages, LogOut, Leaf, Layers, Eye, EyeOff, ChevronRight, Lock, Camera, X, Loader2, Copy, Check, Pencil, Settings, Send, BookOpen, ExternalLink } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { LogOut, Leaf, Layers, Star, BookOpen, ChevronRight, Camera, Loader2, Copy, Check, Pencil, Settings, ExternalLink, Plus } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
@@ -20,15 +19,25 @@ import { isHeic, convertHeicToJpeg } from '@/lib/utils/heic';
 import { PlantCard } from '@/components/plants/PlantCard';
 import { ShelfCard } from '@/components/shelves/ShelfCard';
 import Link from 'next/link';
-import Image from 'next/image';
 import { AvatarViewer } from '@/components/profile/AvatarViewer';
 import { EditNameModal } from '@/components/profile/EditNameModal';
 import { ImageCropModal } from '@/components/ui/image-crop-modal';
 import { SocialLinksSection } from '@/components/profile/SocialLinksSection';
+import { ProfileSection, SettingsGroup, SettingRow, ProfileAvatar, StatTile } from '@/components/profile/profile-ui';
 import { SocialLink } from '@/lib/types/user';
 import { followsApi, FollowStats } from '@/lib/api/follows';
 import { FollowersDialog } from '@/components/follows/FollowersDialog';
 import { TELEGRAM_COMMUNITY_URL, isTelegramCommunityEnabled } from '@/lib/config/telegram';
+import { cn } from '@/lib/utils';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 
 const DESKTOP_PREVIEW = 5;
 const MOBILE_PREVIEW = 3;
@@ -36,6 +45,7 @@ const MOBILE_PREVIEW = 3;
 export default function ProfilePage() {
   const t = useTranslations('ProfilePage');
   const locale = useLocale();
+  const format = useFormatter();
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const updateProfile = useAuthStore((state) => state.updateProfile);
@@ -214,78 +224,61 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="text-muted-foreground">{t('avatar.loading')}</div>
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   const previewPlants = plants.slice(0, DESKTOP_PREVIEW);
   const previewShelves = shelves.slice(0, DESKTOP_PREVIEW);
+  const avatarUrl = user.avatar ? getAvatarUrl(user.avatar) : null;
+  const plantsVisible = user.showPlants ?? true;
+  const historyVisible = user.showPlantHistory ?? true;
+  const bioDirty = bioInput.trim() !== (user.bio || '').trim();
+
+  const showAllChip = (href: string) => (
+    <Button variant="soft" size="chip" asChild className="gap-1 pr-1.5">
+      <Link href={href}>
+        {t('plants.showAll')}
+        <ChevronRight />
+      </Link>
+    </Button>
+  );
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight hidden sm:block">{t('header.title')}</h1>
-        <p className="text-lg text-muted-foreground hidden sm:block">
-          {t('header.description')}
-        </p>
-      </div>
-
-      {/* Profile Card */}
-      <Card>
-        <CardHeader>
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-center gap-4">
-            {/* Avatar */}
-            <div className="relative group shrink-0">
+    <div className="mx-auto max-w-3xl space-y-12 pb-4">
+      {/* Hero: avatar, name, meta, quick actions */}
+      <section className="space-y-6 pt-4 sm:pt-6">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+            <div className="relative shrink-0">
               <button
                 type="button"
-                onClick={() => { if (user.avatar) { setIsAvatarViewerOpen(true); trackEvent('profile_avatar_viewed'); } }}
-                className={`w-20 h-20 rounded-3xl overflow-hidden border border-primary/20 bg-primary/10 flex items-center justify-center ${
-                  user.avatar ? 'cursor-pointer' : ''
-                } transition-all hover:scale-105`}
-                title={user.avatar ? t('avatar.viewTooltip') : undefined}
+                onClick={() => {
+                  if (user.avatar) { setIsAvatarViewerOpen(true); trackEvent('profile_avatar_viewed'); }
+                  else avatarInputRef.current?.click();
+                }}
+                className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground/15 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                title={user.avatar ? t('avatar.viewTooltip') : t('avatar.changeTooltip')}
               >
-                {user.avatar ? (
-                  <Image
-                    src={getAvatarUrl(user.avatar)!}
-                    alt={user.name}
-                    width={80}
-                    height={80}
-                    className="w-full h-full object-cover"
-                    unoptimized
-                  />
-                ) : (
-                  <User className="w-10 h-10 text-primary" />
-                )}
+                <ProfileAvatar src={avatarUrl} name={user.name} size={88} />
                 {isAvatarLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-3xl">
-                    <Loader2 className="w-6 h-6 text-white animate-spin" />
-                  </div>
+                  <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40">
+                    <Loader2 className="h-6 w-6 animate-spin text-white" />
+                  </span>
                 )}
               </button>
-              {/* Upload overlay */}
+              {/* Always-visible camera badge (no hover needed on phones) */}
               {!isAvatarLoading && (
                 <button
                   type="button"
                   onClick={() => avatarInputRef.current?.click()}
-                  className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground/80 shadow-[0_1px_4px_rgba(0,0,0,0.15)] ring-1 ring-border/70 transition-colors hover:text-foreground dark:bg-neutral-800 dark:ring-white/10"
                   title={t('avatar.changeTooltip')}
+                  aria-label={t('avatar.changeTooltip')}
                 >
-                  <Camera className="w-6 h-6 text-white" />
-                </button>
-              )}
-              {/* Remove button */}
-              {user.avatar && !isAvatarLoading && (
-                <button
-                  type="button"
-                  onClick={handleAvatarRemove}
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                  title={t('avatar.deleteTooltip')}
-                >
-                  <X className="w-3 h-3" />
+                  <Camera className="h-4 w-4" strokeWidth={1.75} />
                 </button>
               )}
               <input
@@ -296,352 +289,301 @@ export default function ProfilePage() {
                 onChange={handleAvatarChange}
               />
             </div>
-              <div>
-                <div className="flex flex-col flex-wrap gap-1">
-                  <CardTitle className="text-xl break-all">{user.name}</CardTitle>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setIsNameModalOpen(true)}
-                      className="h-7 w-7 shrink-0"
-                      title={t('name.editTooltip')}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleCopyProfileLink}
-                      className="h-7 w-7 shrink-0"
-                      title={t('copyProfileLink')}
-                    >
-                      {isProfileLinkCopied ? (
-                        <Check className="w-3.5 h-3.5 text-green-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-                {/* <p className="text-muted-foreground">{user.email.length > 23 ? user.email.slice(0, 23) + '..' : user.email}</p> */}
-              </div>
-            </div>
 
-            {/* Follow stats — desktop only */}
-            {followStats && (
-              <div className="hidden md:flex gap-2 shrink-0">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1">
+                <h1 className="min-w-0 break-all font-serif text-[22px] font-normal leading-tight tracking-tight sm:text-2xl">
+                  {user.name}
+                </h1>
+                {/* Quiet icon actions next to the name: rename + copy profile link */}
                 <button
-                  onClick={() => { setFollowDialog('followers'); trackEvent('profile_followers_dialog_opened'); }}
-                  className="flex flex-col items-center px-4 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-colors w-[88px]"
+                  type="button"
+                  onClick={() => setIsNameModalOpen(true)}
+                  title={t('name.editTooltip')}
+                  aria-label={t('name.editTooltip')}
+                  className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]"
                 >
-                  <span className="text-lg font-bold leading-tight select-none">{followStats.followersCount}</span>
-                  <span className="text-xs text-muted-foreground select-none">{t('follow.followers')}</span>
+                  <Pencil className="h-4 w-4" strokeWidth={1.75} />
                 </button>
                 <button
-                  onClick={() => { setFollowDialog('following'); trackEvent('profile_following_dialog_opened'); }}
-                  className="flex flex-col items-center px-4 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-colors w-[88px]"
+                  type="button"
+                  onClick={handleCopyProfileLink}
+                  title={t('copyProfileLink')}
+                  aria-label={t('copyProfileLink')}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]"
                 >
-                  <span className="text-lg font-bold leading-tight select-none">{followStats.followingCount}</span>
-                  <span className="text-xs text-muted-foreground select-none">{t('follow.following')}</span>
+                  {isProfileLinkCopied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
                 </button>
               </div>
-            )}
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-6">
-          {/* Follow stats — mobile only */}
-          {followStats && (
-            <div className="flex md:hidden gap-2 mb-2">
-              <button
-                onClick={() => setFollowDialog('followers')}
-                className="flex flex-col items-center px-4 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-colors w-[88px]"
-              >
-                <span className="text-lg font-bold leading-tight">{followStats.followersCount}</span>
-                <span className="text-xs text-muted-foreground">{t('follow.followersMobile')}</span>
-              </button>
-              <button
-                onClick={() => setFollowDialog('following')}
-                className="flex flex-col items-center px-4 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-colors w-[88px]"
-              >
-                <span className="text-lg font-bold leading-tight">{followStats.followingCount}</span>
-                <span className="text-xs text-muted-foreground">{t('follow.followingMobile')}</span>
-              </button>
-            </div>
-          )}
-
-          <div className="grid mt-3 gap-3 md:grid-cols-2">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <User className="w-4 h-4" />
-                <span className="text-sm font-semibold">{t('profile.fullName')}</span>
-              </div>
-              <p className="font-medium">{user.name}</p>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Mail className="w-4 h-4" />
-                <span className="text-sm font-semibold">{t('profile.email')}</span>
-              </div>
-              <p className="font-medium">{user.email}</p>
-            </div>
-
-            {/* <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Shield className="w-4 h-4" />
-                <span className="text-sm font-semibold">Роль аккаунта</span>
-              </div>
-              <div className="inline-flex items-center px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
-                <span className="text-sm font-semibold text-primary capitalize">{user.role}</span>
-              </div>
-            </div> */}
-
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Calendar className="w-4 h-4" />
-                <span className="text-sm font-semibold">{t('profile.memberSince')}</span>
-              </div>
-              <p className="font-medium">
-                {new Date(user.createdAt).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
+              <p className="mt-1 truncate text-[14px] text-muted-foreground">{user.email}</p>
+              <p className="text-[14px] text-muted-foreground">
+                {t('profile.joined', {
+                  date: format.dateTime(new Date(user.createdAt), { year: 'numeric', month: 'long', day: 'numeric' }),
                 })}
               </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Bio */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg">{t('bio.title')}</CardTitle>
-            {!isBioEditing && (
-              <Button variant="ghost" size="sm" className="gap-1" onClick={handleBioEdit}>
-                <Pencil className="w-4 h-4" />
-                {t('bio.edit')}
+          {/* Stats: right of the name on desktop, a row below on phones (same as the public profile) */}
+          <div className="grid grid-cols-4 gap-2 md:flex md:shrink-0">
+            <StatTile href="/plants" icon={Leaf} className="md:w-[92px]" value={loadingPlants ? '–' : plants.length} label={t('stats.plants')} />
+            <StatTile href="/shelves" icon={Layers} className="md:w-[92px]" value={loadingShelves ? '–' : shelves.length} label={t('stats.shelves')} />
+            <StatTile
+              icon={Star}
+              className="md:w-[92px]"
+              value={followStats ? followStats.followersCount : '–'}
+              label={t('stats.followers')}
+              onClick={() => { setFollowDialog('followers'); trackEvent('profile_followers_dialog_opened'); }}
+            />
+            <StatTile
+              icon={BookOpen}
+              className="md:w-[92px]"
+              value={followStats ? followStats.followingCount : '–'}
+              label={t('stats.following')}
+              onClick={() => { setFollowDialog('following'); trackEvent('profile_following_dialog_opened'); }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <ProfileSection title={t('bio.title')}>
+        {isBioEditing ? (
+          <div className="space-y-3">
+            <div className="relative">
+              <Textarea
+                variant="soft"
+                value={bioInput}
+                onChange={(e) => setBioInput(e.target.value.slice(0, 80))}
+                placeholder={t('bio.placeholder')}
+                className="min-h-[88px] resize-none pb-7"
+                rows={3}
+                maxLength={80}
+                disabled={isBioSaving}
+                autoFocus
+              />
+              <span className="pointer-events-none absolute bottom-2.5 right-3 text-xs tabular-nums text-muted-foreground">
+                {bioInput.length}/80
+              </span>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="soft" size="field" onClick={() => setIsBioEditing(false)} disabled={isBioSaving}>
+                {t('bio.cancel')}
               </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {isBioEditing ? (
-            <div className="space-y-2">
-              <div className="relative">
-                <Textarea
-                  value={bioInput}
-                  onChange={(e) => setBioInput(e.target.value.slice(0, 80))}
-                  placeholder={t('bio.placeholder')}
-                  className="resize-none"
-                  rows={2}
-                  maxLength={80}
-                  disabled={isBioSaving}
-                />
-                <span className="absolute bottom-2 right-2 text-xs text-muted-foreground">{bioInput.length}/80</span>
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={handleBioSave} disabled={isBioSaving}>
-                  {isBioSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : t('bio.save')}
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setIsBioEditing(false)} disabled={isBioSaving}>
-                  {t('bio.cancel')}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <p className={user.bio ? 'text-sm whitespace-pre-wrap' : 'text-sm text-muted-foreground italic'}>
-              {user.bio || t('bio.placeholder')}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Privacy Settings */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Lock className="w-5 h-5" />
-            {t('privacy.title')}
-          </CardTitle>
-          <CardDescription>
-            {t('privacy.description')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                {(user.showPlants ?? true) ? (
-                  <Eye className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <EyeOff className="w-4 h-4 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium">{t('privacy.showPlants.label')}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('privacy.showPlants.description')}
-              </p>
-            </div>
-            <Switch
-              checked={user.showPlants ?? true}
-              onCheckedChange={(v) => handlePrivacyChange('showPlants', v)}
-            />
-          </div>
-
-          <div className={`border-t pt-4 flex items-center justify-between gap-4 ${!(user.showPlants ?? true) ? 'opacity-50' : ''}`}>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                {(user.showShelves ?? true) ? (
-                  <Eye className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <EyeOff className="w-4 h-4 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium">{t('privacy.showShelves.label')}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {!(user.showPlants ?? true)
-                  ? t('privacy.showShelves.requiresPlants')
-                  : t('privacy.showShelves.description')}
-              </p>
-            </div>
-            <Switch
-              checked={user.showShelves ?? true}
-              onCheckedChange={(v) => handlePrivacyChange('showShelves', v)}
-              disabled={!(user.showPlants ?? true)}
-            />
-          </div>
-
-          <div className={`border-t pt-4 flex items-center justify-between gap-4 ${!(user.showPlants ?? true) ? 'opacity-50' : ''}`}>
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                {(user.showPlantHistory ?? true) ? (
-                  <Eye className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <EyeOff className="w-4 h-4 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium">{t('privacy.showPlantHistory.label')}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {!(user.showPlants ?? true)
-                  ? t('privacy.showPlantHistory.requiresPlants')
-                  : t('privacy.showPlantHistory.description')}
-              </p>
-            </div>
-            <Switch
-              checked={user.showPlantHistory ?? true}
-              onCheckedChange={(v) => handlePrivacyChange('showPlantHistory', v)}
-              disabled={!(user.showPlants ?? true)}
-            />
-          </div>
-
-          <div className="border-t pt-4 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                {user.showWishlist ? (
-                  <Eye className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <EyeOff className="w-4 h-4 text-muted-foreground" />
-                )}
-                <span className="text-sm font-medium">{t('privacy.showWishlist.label')}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('privacy.showWishlist.description')}
-              </p>
-            </div>
-            <Switch
-              checked={user.showWishlist ?? false}
-              onCheckedChange={(v) => handlePrivacyChange('showWishlist', v)}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Telegram community settings */}
-      {isTelegramCommunityEnabled() && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Send className="w-5 h-5" />
-              {t('telegram.title')}
-            </CardTitle>
-            <CardDescription>
-              {t('telegram.description')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <Button asChild variant="outline" className="w-full sm:w-auto">
-              <a
-                href={TELEGRAM_COMMUNITY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent('telegram_profile_join')}
+              <Button
+                variant={bioDirty ? 'flat' : 'flat-muted'}
+                size="field"
+                onClick={handleBioSave}
+                disabled={isBioSaving || !bioDirty}
+                className="min-w-[110px] disabled:opacity-100"
               >
-                <Send className="mr-2 h-4 w-4" />
+                {isBioSaving ? <Loader2 className="animate-spin" /> : t('bio.save')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleBioEdit}
+            className="group flex w-full items-start gap-3 rounded-xl bg-muted/60 px-4 py-3.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+          >
+            <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed', !user.bio && 'text-muted-foreground')}>
+              {user.bio || t('bio.placeholder')}
+            </span>
+            <Pencil className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" strokeWidth={1.75} />
+            <span className="sr-only">{t('bio.edit')}</span>
+          </button>
+        )}
+      </ProfileSection>
+
+      {/* My plants */}
+      <ProfileSection title={t('plants.title')} action={plants.length > 0 ? showAllChip('/plants') : undefined}>
+        {loadingPlants ? (
+          <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        ) : plants.length === 0 ? (
+          <div className={cn(softEmptyPanelClass, 'py-10')}>
+            <Leaf className="mb-3 h-6 w-6 text-muted-foreground/70" strokeWidth={1.5} />
+            <p className={softEmptyTitleClass}>{t('plants.empty.title')}</p>
+            <Button variant="soft" size="field" asChild className={cn(softEmptyPanelButtonClass, 'mt-5')}>
+              <Link href="/plants"><Plus className="h-4 w-4" />{t('plants.empty.button')}</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-4">
+            {previewPlants.map((plant, i) => (
+              <div key={plant._id} className={i >= MOBILE_PREVIEW ? 'hidden sm:block' : ''}>
+                <PlantCard plant={plant} index={i} />
+              </div>
+            ))}
+          </div>
+        )}
+      </ProfileSection>
+
+      {/* My shelves */}
+      <ProfileSection title={t('shelves.title')} action={shelves.length > 0 ? showAllChip('/shelves') : undefined}>
+        {loadingShelves ? (
+          <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        ) : shelves.length === 0 ? (
+          <div className={cn(softEmptyPanelClass, 'py-10')}>
+            <Layers className="mb-3 h-6 w-6 text-muted-foreground/70" strokeWidth={1.5} />
+            <p className={softEmptyTitleClass}>{t('shelves.empty.title')}</p>
+            <Button variant="soft" size="field" asChild className={cn(softEmptyPanelButtonClass, 'mt-5')}>
+              <Link href="/shelves"><Plus className="h-4 w-4" />{t('shelves.empty.button')}</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-4">
+            {previewShelves.map((shelf, i) => (
+              <div key={shelf._id} className={i >= MOBILE_PREVIEW ? 'hidden sm:block' : ''}>
+                <ShelfCard shelf={shelf} index={i} />
+              </div>
+            ))}
+          </div>
+        )}
+      </ProfileSection>
+
+      {/* Contacts */}
+      <ProfileSection title={t('socialLinks.title')} description={t('socialLinks.description')}>
+        <SocialLinksSection
+          socialLinks={user.socialLinks || []}
+          onUpdate={async (socialLinks: SocialLink[]) => {
+            await updateProfile({ socialLinks });
+            toast.success(t('socialLinks.successToast'));
+          }}
+        />
+      </ProfileSection>
+
+      {/* Privacy */}
+      <ProfileSection title={t('privacy.title')} description={t('privacy.description')}>
+        <SettingsGroup>
+          <SettingRow
+            htmlFor="privacy-plants"
+            label={t('privacy.showPlants.label')}
+            description={t('privacy.showPlants.description')}
+            control={<Switch id="privacy-plants" checked={plantsVisible} onCheckedChange={(v) => handlePrivacyChange('showPlants', v)} />}
+          />
+          <SettingRow
+            htmlFor="privacy-shelves"
+            disabled={!plantsVisible}
+            label={t('privacy.showShelves.label')}
+            description={plantsVisible ? t('privacy.showShelves.description') : t('privacy.showShelves.requiresPlants')}
+            control={<Switch id="privacy-shelves" checked={user.showShelves ?? true} onCheckedChange={(v) => handlePrivacyChange('showShelves', v)} disabled={!plantsVisible} />}
+          />
+          <SettingRow
+            htmlFor="privacy-history"
+            disabled={!plantsVisible}
+            label={t('privacy.showPlantHistory.label')}
+            description={plantsVisible ? t('privacy.showPlantHistory.description') : t('privacy.showPlantHistory.requiresPlants')}
+            control={<Switch id="privacy-history" checked={historyVisible} onCheckedChange={(v) => handlePrivacyChange('showPlantHistory', v)} disabled={!plantsVisible} />}
+          />
+          <SettingRow
+            htmlFor="privacy-wishlist"
+            label={t('privacy.showWishlist.label')}
+            description={t('privacy.showWishlist.description')}
+            control={<Switch id="privacy-wishlist" checked={user.showWishlist ?? false} onCheckedChange={(v) => handlePrivacyChange('showWishlist', v)} />}
+          />
+        </SettingsGroup>
+      </ProfileSection>
+
+      {/* Telegram community */}
+      {isTelegramCommunityEnabled() && (
+        <ProfileSection
+          title={t('telegram.title')}
+          description={t('telegram.description')}
+          action={
+            <Button variant="soft" size="chip" asChild className="gap-1.5">
+              <a href={TELEGRAM_COMMUNITY_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('telegram_profile_join')}>
                 {t('telegram.join')}
-                <ExternalLink className="ml-2 h-3.5 w-3.5 opacity-70" />
+                <ExternalLink />
               </a>
             </Button>
-
-            <div className={`border-t pt-4 flex items-center justify-between gap-4 ${!(user.showPlants ?? true) ? 'opacity-50' : ''}`}>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <Leaf className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">{t('telegram.publishPlants.label')}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {!(user.showPlants ?? true)
-                    ? t('telegram.publishPlants.requiresPlants')
-                    : t('telegram.publishPlants.description')}
-                </p>
-              </div>
-              <Switch
-                checked={user.telegramPublishPlants ?? false}
-                onCheckedChange={(v) => handleTelegramChange('telegramPublishPlants', v)}
-                disabled={!(user.showPlants ?? true)}
-              />
-            </div>
-
-            <div className={`border-t pt-4 flex items-center justify-between gap-4 ${!((user.showPlants ?? true) && (user.showPlantHistory ?? true)) ? 'opacity-50' : ''}`}>
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-medium">{t('telegram.publishHistory.label')}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  {!(user.showPlants ?? true)
-                    ? t('telegram.publishHistory.requiresPlants')
-                    : !(user.showPlantHistory ?? true)
-                    ? t('telegram.publishHistory.requiresHistory')
-                    : t('telegram.publishHistory.description')}
-                </p>
-              </div>
-              <Switch
-                checked={user.telegramPublishHistory ?? false}
-                onCheckedChange={(v) => handleTelegramChange('telegramPublishHistory', v)}
-                disabled={!((user.showPlants ?? true) && (user.showPlantHistory ?? true))}
-              />
-            </div>
-          </CardContent>
-        </Card>
+          }
+        >
+          <SettingsGroup>
+            <SettingRow
+              htmlFor="tg-plants"
+              disabled={!plantsVisible}
+              label={t('telegram.publishPlants.label')}
+              description={plantsVisible ? t('telegram.publishPlants.description') : t('telegram.publishPlants.requiresPlants')}
+              control={<Switch id="tg-plants" checked={user.telegramPublishPlants ?? false} onCheckedChange={(v) => handleTelegramChange('telegramPublishPlants', v)} disabled={!plantsVisible} />}
+            />
+            <SettingRow
+              htmlFor="tg-history"
+              disabled={!(plantsVisible && historyVisible)}
+              label={t('telegram.publishHistory.label')}
+              description={
+                !plantsVisible
+                  ? t('telegram.publishHistory.requiresPlants')
+                  : !historyVisible
+                  ? t('telegram.publishHistory.requiresHistory')
+                  : t('telegram.publishHistory.description')
+              }
+              control={<Switch id="tg-history" checked={user.telegramPublishHistory ?? false} onCheckedChange={(v) => handleTelegramChange('telegramPublishHistory', v)} disabled={!(plantsVisible && historyVisible)} />}
+            />
+          </SettingsGroup>
+        </ProfileSection>
       )}
 
-      {/* Privacy disable confirmation dialog */}
+      {/* Account settings */}
+      <ProfileSection title={t('preferences.title')}>
+        <SettingsGroup>
+          {/* Plant name language — only meaningful in the RU interface */}
+          {locale === 'ru' && (
+            <SettingRow
+              label={t('preferences.languageLabel')}
+              description={t('preferences.languageDescription')}
+              control={
+                <Select value={user.preferredLanguage || 'ru'} onValueChange={handleLanguageChange} disabled={isUpdating}>
+                  <SelectTrigger
+                    aria-label={t('preferences.languageLabel')}
+                    className={cn(buttonVariants({ variant: 'soft', size: 'chip' }), 'w-auto gap-1.5 border-0 bg-background shadow-none dark:bg-white/[0.08]')}
+                  >
+                    <SelectValue placeholder={t('preferences.languagePlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    <SelectItem value="ru">Русский</SelectItem>
+                    <SelectItem value="en">English</SelectItem>
+                  </SelectContent>
+                </Select>
+              }
+            />
+          )}
+
+          {/* Admin panel — on phones there is no other entry point */}
+          {user.role === 'admin' && (
+            <Link href="/admin/info" className="flex items-center gap-3 px-4 py-3.5 text-[15px] transition-colors hover:bg-muted md:hidden dark:hover:bg-white/[0.04]">
+              <Settings className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+              <span className="flex-1">{t('admin.link')}</span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-destructive transition-colors hover:bg-muted dark:hover:bg-white/[0.04]"
+          >
+            <LogOut className="h-4 w-4" strokeWidth={1.75} />
+            {t('logout.button')}
+          </button>
+        </SettingsGroup>
+      </ProfileSection>
+
+      {/* Privacy disable confirmation */}
       <AlertDialog open={!!privacyConfirm} onOpenChange={(open) => { if (!open) setPrivacyConfirm(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className={softAlertContentClass}>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('privacy.disableConfirm.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className={softAlertTitleClass}>{t('privacy.disableConfirm.title')}</AlertDialogTitle>
+            <AlertDialogDescription className="text-[15px] leading-relaxed">
               {privacyConfirm && t(`privacy.disableConfirm.${privacyConfirm.field}`)}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('privacy.disableConfirm.cancel')}</AlertDialogCancel>
+          <AlertDialogFooter className={softAlertFooterClass}>
+            <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
+              {t('privacy.disableConfirm.cancel')}
+            </AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={buttonVariants({ variant: 'flat-destructive', size: 'field' })}
               onClick={async () => {
                 if (privacyConfirm) {
                   await applyPrivacyChange(privacyConfirm.field, false);
@@ -655,194 +597,8 @@ export default function ProfilePage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Social Links */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">{t('socialLinks.title')}</CardTitle>
-          <CardDescription>
-            {t('socialLinks.description')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <SocialLinksSection
-            socialLinks={user.socialLinks || []}
-            onUpdate={async (socialLinks: SocialLink[]) => {
-              await updateProfile({ socialLinks });
-              toast.success(t('socialLinks.successToast'));
-            }}
-          />
-        </CardContent>
-      </Card>
+      <EditNameModal open={isNameModalOpen} onOpenChange={setIsNameModalOpen} currentName={user.name} />
 
-      {/* Admin panel link — mobile only */}
-      {user.role === 'admin' && (
-        <Link href="/admin/info" className="md:hidden block">
-          <Card className="border-primary/20 hover:border-primary/40 transition-colors">
-            <CardContent className="flex items-center justify-between py-4">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Settings className="w-5 h-5 text-primary" />
-                </div>
-                <span className="font-medium">{t('admin.link')}</span>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </CardContent>
-          </Card>
-        </Link>
-      )}
-
-      {/* Settings Row */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Preferences - only show for RU */}
-        {locale === 'ru' && (<Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t('preferences.title')}</CardTitle>
-            <CardDescription>{t('preferences.description')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Languages className="w-4 h-4" />
-                <span className="text-sm font-semibold">{t('preferences.languageLabel')}</span>
-              </div>
-              <Select
-                value={user.preferredLanguage || 'ru'}
-                onValueChange={handleLanguageChange}
-                disabled={isUpdating}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder={t('preferences.languagePlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ru">Русский</SelectItem>
-                  <SelectItem value="en">English</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">
-                {t('preferences.languageDescription')}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        )}
-
-        {/* Logout */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t('logout.title')}</CardTitle>
-            <CardDescription>{t('logout.description')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button onClick={handleLogout} className="w-full gap-2" variant="outline">
-              <LogOut className="w-4 h-4" />
-              {t('logout.button')}
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* My Plants */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Leaf className="w-5 h-5 text-green-600" />
-                {t('plants.title')}
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {loadingPlants ? t('plants.loading') : t('plants.total', { count: plants.length })}
-              </CardDescription>
-            </div>
-            {plants.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="gap-1">
-                <Link href="/plants">
-                  {t('plants.showAll')} <ChevronRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {loadingPlants ? (
-            <div className="text-center text-muted-foreground py-6">{t('plants.loadingText')}</div>
-          ) : plants.length === 0 ? (
-            <div className="text-center text-muted-foreground py-6">
-              <Leaf className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-              <p>{t('plants.empty.title')}</p>
-              <Button variant="outline" size="sm" className="mt-3" asChild>
-                <Link href="/plants">{t('plants.empty.button')}</Link>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
-                {previewPlants.map((plant, i) => (
-                  <div key={plant._id} className={i >= MOBILE_PREVIEW ? 'hidden sm:block' : ''}>
-                    <PlantCard plant={plant} index={i} />
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* My Shelves */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Layers className="w-5 h-5 text-blue-600" />
-                {t('shelves.title')}
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {loadingShelves ? t('shelves.loading') : t('shelves.total', { count: shelves.length })}
-              </CardDescription>
-            </div>
-            {shelves.length > 0 && (
-              <Button variant="ghost" size="sm" asChild className="gap-1">
-                <Link href="/shelves">
-                  {t('shelves.showAll')} <ChevronRight className="w-4 h-4" />
-                </Link>
-              </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          {loadingShelves ? (
-            <div className="text-center text-muted-foreground py-6">{t('shelves.loadingText')}</div>
-          ) : shelves.length === 0 ? (
-            <div className="text-center text-muted-foreground py-6">
-              <Layers className="w-10 h-10 mx-auto mb-2 text-muted-foreground/30" />
-              <p>{t('shelves.empty.title')}</p>
-              <Button variant="outline" size="sm" className="mt-3" asChild>
-                <Link href="/shelves">{t('shelves.empty.button')}</Link>
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
-                {previewShelves.map((shelf, i) => (
-                  <div key={shelf._id} className={i >= MOBILE_PREVIEW ? 'hidden sm:block' : ''}>
-                    <ShelfCard shelf={shelf} index={i} />
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Edit Name Modal */}
-      <EditNameModal
-        open={isNameModalOpen}
-        onOpenChange={setIsNameModalOpen}
-        currentName={user.name}
-      />
-
-      {/* Avatar Crop */}
       {cropImageSrc && (
         <ImageCropModal
           open={true}
@@ -852,23 +608,20 @@ export default function ProfilePage() {
         />
       )}
 
-      {/* Avatar Viewer */}
-      {isAvatarViewerOpen && user.avatar && (
+      {isAvatarViewerOpen && avatarUrl && (
         <AvatarViewer
-          avatarUrl={getAvatarUrl(user.avatar)!}
+          avatarUrl={avatarUrl}
           userName={user.name}
           onClose={() => setIsAvatarViewerOpen(false)}
+          onChange={() => { setIsAvatarViewerOpen(false); avatarInputRef.current?.click(); }}
+          onRemove={() => { setIsAvatarViewerOpen(false); handleAvatarRemove(); }}
+          changeLabel={t('avatar.changeTooltip')}
+          removeLabel={t('avatar.deleteTooltip')}
         />
       )}
 
-      {/* Followers / Following Dialog */}
       {followDialog && (
-        <FollowersDialog
-          userId={user.id}
-          type={followDialog}
-          isOpen={true}
-          onClose={() => setFollowDialog(null)}
-        />
+        <FollowersDialog userId={user.id} type={followDialog} isOpen={true} onClose={() => setFollowDialog(null)} />
       )}
     </div>
   );

@@ -7,8 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { followsApi, FollowUser } from '@/lib/api/follows';
 import { getAvatarUrl } from '@/lib/api/users';
-import { User, Search, Loader2 } from 'lucide-react';
-import Image from 'next/image';
+import { Search, Loader2 } from 'lucide-react';
+import { ProfileAvatar } from '@/components/profile/profile-ui';
+import { softDialogContentClass, softDialogHeaderClass, softDialogTitleClass } from '@/components/ui/soft-styles';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
 const PAGE_SIZE = 20;
@@ -76,19 +78,22 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md flex flex-col max-h-[80vh]" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent
+        className={cn(softDialogContentClass, 'max-h-[80vh]')}
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>
             {title}
-            {total > 0 && (
-              <span className="ml-2 text-sm font-normal text-muted-foreground">({total})</span>
-            )}
+            {total > 0 && <span className="ml-2 font-sans text-base text-muted-foreground">{total}</span>}
           </DialogTitle>
         </DialogHeader>
 
         <div className="relative mt-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            variant="soft"
             placeholder={t('searchPlaceholder')}
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
@@ -97,13 +102,13 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-1 -mx-1 px-1 min-h-0">
+        <div className="-mx-2 mt-3 min-h-0 flex-1 space-y-0.5">
           {loading ? (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             </div>
           ) : users.length === 0 ? (
-            <div className="py-10 text-center text-muted-foreground text-sm">
+            <div className="py-10 text-center text-[15px] text-muted-foreground">
               {search
                 ? t('noResults')
                 : type === 'followers'
@@ -117,31 +122,18 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
                   key={u.id}
                   href={`/profile/${u.id}`}
                   onClick={onClose}
-                  className="flex items-center gap-3 pt-2"
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-muted dark:hover:bg-white/[0.05]"
                 >
-                  <div className="w-9 h-9 rounded-xl overflow-hidden border border-primary/20 bg-primary/10 flex items-center justify-center shrink-0">
-                    {u.avatar ? (
-                      <Image
-                        src={getAvatarUrl(u.avatar)!}
-                        alt={u.name}
-                        width={36}
-                        height={36}
-                        className="w-full h-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <User className="w-4 h-4 text-primary" />
-                    )}
-                  </div>
-                  <span className="font-medium text-sm">{u.name}</span>
+                  <ProfileAvatar src={u.avatar ? getAvatarUrl(u.avatar) : null} name={u.name} size={36} />
+                  <span className="min-w-0 truncate text-[15px]">{u.name}</span>
                 </Link>
               ))}
 
               {hasMore && (
-                <div className="pt-2 pb-1 text-center">
+                <div className="px-2 pb-1 pt-2">
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="soft"
+                    size="field"
                     onClick={handleLoadMore}
                     disabled={loadingMore}
                     className="w-full"

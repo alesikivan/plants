@@ -683,7 +683,7 @@
   "SocialLinkItem": {
     "copied": "Copied",
     "editTitle": "Edit {type}",
-    "valueLabel": "Value",
+    "valueLabel": "Contact",
     "showInProfileLabel": "Show in profile",
     "cancelButton": "Cancel",
     "saveButton": "Save",
@@ -698,14 +698,18 @@
       "instagram": "@username",
       "phone": "+1 (555) 123-4567",
       "email": "example@mail.com"
-    }
+    },
+    "onlyYou": "only you",
+    "edit": "Edit",
+    "delete": "Delete",
+    "showInProfileHint": "When off, only you can see this contact"
   },
   "AddSocialLinkDialog": {
     "addButton": "Add",
-    "title": "Add contact method",
-    "typeLabel": "Type",
+    "title": "New contact",
+    "typeLabel": "Where to find you",
     "typePlaceholder": "Select type",
-    "valueLabel": "Value",
+    "valueLabel": "Contact",
     "cancelButton": "Cancel",
     "types": {
       "telegram": "Telegram",
@@ -718,7 +722,8 @@
       "instagram": "@username",
       "phone": "+1 (555) 123-4567",
       "email": "example@mail.com"
-    }
+    },
+    "trigger": "Add contact"
   },
   "PlantDetailPage": {
     "loadError": "Failed to load plant",
@@ -1062,7 +1067,7 @@
       "backButton": "Back",
       "loading": "Loading...",
       "notFound": "User not found",
-      "joinedAt": "Member since {date}"
+      "joinedAt": "Joined {date}"
     },
     "stats": {
       "plants": "Plants",
@@ -1080,24 +1085,24 @@
     "sections": {
       "plants": {
         "title": "Plants",
-        "showAll": "Show all",
+        "showAll": "All",
         "showAllWithCount": "Show all {count} plants",
-        "empty": "No plants",
-        "hidden": "User hid their plant collection",
+        "empty": "No plants yet",
+        "hidden": "The collection is hidden",
         "loading": "Loading..."
       },
       "shelves": {
         "title": "Shelves",
-        "showAll": "Show all",
+        "showAll": "All",
         "showAllWithCount": "Show all {count} shelves",
-        "empty": "No shelves",
-        "hidden": "User hid their shelves",
+        "empty": "No shelves yet",
+        "hidden": "Shelves are hidden",
         "loading": "Loading..."
       },
       "wishlist": {
         "title": "Wishlist",
-        "showAll": "Show all",
-        "empty": "Wishlist is empty",
+        "showAll": "All",
+        "empty": "Nothing here yet",
         "loading": "Loading..."
       }
     },
@@ -1181,11 +1186,11 @@
   "FollowersDialog": {
     "titleFollowers": "Followers",
     "titleFollowing": "Following",
-    "searchPlaceholder": "Search by name...",
-    "noResults": "No users found",
-    "emptyFollowers": "No followers",
-    "emptyFollowing": "No following",
-    "loadMore": "Load more ({count})"
+    "searchPlaceholder": "Search by name",
+    "noResults": "Nobody found",
+    "emptyFollowers": "No followers yet",
+    "emptyFollowing": "Not following anyone yet",
+    "loadMore": "Show more ({count})"
   },
   "FollowButton": {
     "follow": "Follow",
@@ -1279,18 +1284,18 @@
       "description": "Manage your account information and settings"
     },
     "avatar": {
-      "viewTooltip": "View avatar",
-      "changeTooltip": "Change avatar",
-      "deleteTooltip": "Delete avatar",
+      "viewTooltip": "Open photo",
+      "changeTooltip": "Change photo",
+      "deleteTooltip": "Remove photo",
       "loading": "Loading..."
     },
     "copyProfileLink": "Copy profile link",
     "name": {
       "editTooltip": "Edit name",
       "modalTitle": "Edit name",
-      "modalDescription": "Choose a unique name",
+      "modalDescription": "This is how other plant lovers will see you",
       "label": "Name",
-      "placeholder": "Enter new name",
+      "placeholder": "New name",
       "hint": "5 to 17 characters",
       "save": "Save",
       "cancel": "Cancel",
@@ -1309,14 +1314,15 @@
     "profile": {
       "fullName": "Full name",
       "email": "Email address",
-      "memberSince": "Member since"
+      "memberSince": "Member since",
+      "joined": "Joined {date}"
     },
     "preferences": {
-      "title": "Preferences",
+      "title": "Settings",
       "description": "Customize your experience",
-      "languageLabel": "Plant name language",
+      "languageLabel": "Plant names",
       "languagePlaceholder": "Select language",
-      "languageDescription": "Choose the language for displaying plant genus and variety names",
+      "languageDescription": "Language for genus and variety names",
       "successToast": "Language changed successfully",
       "errorToast": "Error changing language"
     },
@@ -1331,25 +1337,25 @@
       "errorToast": "Error signing out"
     },
     "privacy": {
-      "title": "Privacy settings",
-      "description": "Control what other users see on your profile",
+      "title": "Privacy",
+      "description": "What others see when they open your profile",
       "showPlants": {
-        "label": "Show my plants",
-        "description": "Other users can see your plants"
+        "label": "Plants",
+        "description": "Your collection on your profile"
       },
       "showShelves": {
-        "label": "Show my shelves",
-        "description": "Other users can see your shelves",
-        "requiresPlants": "Enable plant visibility first"
+        "label": "Shelves",
+        "description": "How your plants are arranged",
+        "requiresPlants": "Make your plants visible first"
       },
       "showPlantHistory": {
-        "label": "Show plant history",
-        "description": "Other users can view your plants' history",
-        "requiresPlants": "Enable plant visibility first"
+        "label": "Plant history",
+        "description": "Notes and photos from your plants' lives",
+        "requiresPlants": "Make your plants visible first"
       },
       "showWishlist": {
-        "label": "Show my wishlist",
-        "description": "Other users will be able to see your wishlist"
+        "label": "Wishlist",
+        "description": "Plants you want to get"
       },
       "successToast": "Privacy settings updated",
       "errorToast": "Error updating settings",
@@ -1363,7 +1369,7 @@
     },
     "bio": {
       "title": "About me",
-      "placeholder": "Tell a little about yourself...",
+      "placeholder": "A few words about you and your plants",
       "save": "Save",
       "cancel": "Cancel",
       "edit": "Edit",
@@ -1371,8 +1377,8 @@
       "errorToast": "Error saving description"
     },
     "socialLinks": {
-      "title": "Contact methods",
-      "description": "Add contact information so other users can reach you",
+      "title": "Contacts",
+      "description": "How people can reach you. Hidden contacts are visible only to you",
       "successToast": "Saved"
     },
     "plants": {
@@ -1381,10 +1387,10 @@
       "loading": "Loading...",
       "loadingText": "Loading plants...",
       "empty": {
-        "title": "You don't have any plants yet",
+        "title": "No plants yet",
         "button": "Add plant"
       },
-      "showAll": "Show all",
+      "showAll": "All",
       "showAllCount": "Show all {count} plants"
     },
     "shelves": {
@@ -1393,10 +1399,10 @@
       "loading": "Loading...",
       "loadingText": "Loading shelves...",
       "empty": {
-        "title": "You don't have any shelves yet",
+        "title": "No shelves yet",
         "button": "Create shelf"
       },
-      "showAll": "Show all",
+      "showAll": "All",
       "showAllCount": "Show all {count} shelves"
     },
     "avatarUpload": {
@@ -1413,21 +1419,29 @@
     },
     "telegram": {
       "title": "Telegram community",
-      "description": "PlantSheep plant lovers chat and automatic publishing of your plants to it",
-      "join": "Open community",
+      "description": "The PlantSheep plant lovers chat. The bot can share your new arrivals there",
+      "join": "Open",
       "publishPlants": {
-        "label": "Publish new plants",
-        "description": "When you add a plant, the bot posts it to the community (can be turned off per plant)",
-        "requiresPlants": "Unavailable while plants are hidden in privacy settings"
+        "label": "New plants",
+        "description": "The bot posts a plant when you add it. You can turn it off for a single plant",
+        "requiresPlants": "Unavailable while your plants are hidden"
       },
       "publishHistory": {
-        "label": "Publish history entries",
-        "description": "New plant history entries will be posted to the community (can be turned off per entry)",
-        "requiresPlants": "Unavailable while plants are hidden in privacy settings",
-        "requiresHistory": "Unavailable while plant history is hidden in privacy settings"
+        "label": "History entries",
+        "description": "New entries go to the community. You can turn it off for a single entry",
+        "requiresPlants": "Unavailable while your plants are hidden",
+        "requiresHistory": "Unavailable while plant history is hidden"
       },
       "successToast": "Settings saved",
       "errorToast": "Failed to save settings"
+    },
+    "copyLinkShort": "Link",
+    "copyLinkDone": "Copied",
+    "stats": {
+      "plants": "Plants",
+      "shelves": "Shelves",
+      "followers": "Followers",
+      "following": "Following"
     }
   },
   "ApiError": {

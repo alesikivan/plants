@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { SocialLink } from '@/lib/types/user';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -13,111 +12,118 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
+import { SOCIAL_ICONS, SOCIAL_TYPES } from './social-icons';
 
 interface AddSocialLinkDialogProps {
   existingTypes: string[];
   onAdd: (link: SocialLink) => void;
 }
 
+// Trigger is a row at the bottom of the contacts group; the dialog picks a type with chips, then the value
 export function AddSocialLinkDialog({ existingTypes, onAdd }: AddSocialLinkDialogProps) {
   const t = useTranslations('AddSocialLinkDialog');
   const [isOpen, setIsOpen] = useState(false);
   const [type, setType] = useState<string>('');
   const [value, setValue] = useState('');
 
-  const SOCIAL_TYPES = [
-    { value: 'telegram', label: t('types.telegram') },
-    { value: 'instagram', label: t('types.instagram') },
-    { value: 'phone', label: t('types.phone') },
-    { value: 'email', label: t('types.email') },
-  ];
+  const availableTypes = SOCIAL_TYPES.filter((v) => !existingTypes.includes(v));
+  const canAdd = !!type && !!value.trim();
 
-  const SOCIAL_PLACEHOLDERS: Record<string, string> = {
-    telegram: t('placeholders.telegram'),
-    instagram: t('placeholders.instagram'),
-    phone: t('placeholders.phone'),
-    email: t('placeholders.email'),
+  const reset = () => { setType(''); setValue(''); };
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) reset();
   };
 
-  const availableTypes = SOCIAL_TYPES.filter((t) => !existingTypes.includes(t.value));
-
   const handleAdd = () => {
-    if (!type || !value.trim()) return;
-
-    onAdd({
-      type,
-      value: value.trim(),
-      isPublic: true,
-    });
-
-    setType('');
-    setValue('');
-    setIsOpen(false);
+    if (!canAdd) return;
+    onAdd({ type, value: value.trim(), isPublic: true });
+    handleOpenChange(false);
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <Button onClick={() => setIsOpen(true)} variant="outline" size="sm" className="gap-2 h-9">
-        <Plus className="w-4 h-4" />
-        {t('addButton')}
-      </Button>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <button
+        type="button"
+        onClick={() => { if (availableTypes.length === 1) setType(availableTypes[0]); setIsOpen(true); }}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-foreground/80 transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.04]"
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background dark:bg-white/[0.08]">
+          <Plus className="h-4 w-4" />
+        </span>
+        {t('trigger')}
+      </button>
 
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <DialogTitle>{t('title')}</DialogTitle>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-5 py-4">
-          <div>
-            <Label htmlFor="type-select" className="text-sm mb-2 block">
-              {t('typeLabel')}
-            </Label>
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger id="type-select" className="h-10">
-                <SelectValue placeholder={t('typePlaceholder')} />
-              </SelectTrigger>
-              <SelectContent>
-                {availableTypes.map((typeOption) => (
-                  <SelectItem key={typeOption.value} value={typeOption.value}>
-                    {typeOption.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <form onSubmit={(e) => { e.preventDefault(); handleAdd(); }} className="space-y-5">
+          <div className="space-y-2">
+            <p className={softLabelClass}>{t('typeLabel')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {availableTypes.map((option) => {
+                const Icon = SOCIAL_ICONS[option];
+                const active = type === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setType(option)}
+                    aria-pressed={active}
+                    className={cn(
+                      'flex h-11 items-center gap-2.5 rounded-[10px] border px-3.5 text-[15px] transition-colors',
+                      active
+                        ? 'border-foreground/20 bg-background dark:border-white/20 dark:bg-white/[0.08]'
+                        : 'border-transparent bg-muted text-foreground/80 hover:bg-accent dark:bg-white/[0.06] dark:hover:bg-white/10',
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    {t(`types.${option}`)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {type && (
-            <div>
-              <Label htmlFor="value-input" className="text-sm mb-2 block">
-                {t('valueLabel')}
-              </Label>
+            <div className="space-y-2">
+              <label htmlFor="social-value" className={softLabelClass}>{t('valueLabel')}</label>
               <Input
-                id="value-input"
+                id="social-value"
+                variant="soft"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                placeholder={SOCIAL_PLACEHOLDERS[type]}
-                className="h-10"
+                placeholder={t(`placeholders.${type}`)}
+                autoComplete="off"
+                autoFocus
               />
             </div>
           )}
-        </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => setIsOpen(false)}>
-            {t('cancelButton')}
-          </Button>
-          <Button onClick={handleAdd} disabled={!type || !value.trim()}>
-            {t('addButton')}
-          </Button>
-        </DialogFooter>
+          <DialogFooter className={softDialogFooterClass}>
+            <Button
+              type="submit"
+              variant={canAdd ? 'flat' : 'flat-muted'}
+              size="field"
+              disabled={!canAdd}
+              className={cn('w-full', !canAdd && 'disabled:opacity-100')}
+            >
+              {t('addButton')}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

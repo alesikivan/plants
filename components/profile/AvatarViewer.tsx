@@ -1,48 +1,62 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { Camera, Trash2, X } from 'lucide-react';
 
 interface AvatarViewerProps {
   avatarUrl: string;
   userName: string;
   onClose: () => void;
+  /** Own profile only: actions under the photo */
+  onChange?: () => void;
+  onRemove?: () => void;
+  changeLabel?: string;
+  removeLabel?: string;
 }
 
-export function AvatarViewer({ avatarUrl, userName, onClose }: AvatarViewerProps) {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+// Full-size avatar: the photo itself is the card; on the own profile — "change / remove" below it
+export function AvatarViewer({ avatarUrl, userName, onClose, onChange, onRemove, changeLabel, removeLabel }: AvatarViewerProps) {
+  const hasActions = !!(onChange || onRemove);
 
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl p-0 bg-black/95 border-none">
-        <div className="relative w-full h-[60vh] flex items-center justify-center">
-          <div className="absolute top-4 right-4 z-10">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95"
-            >
-              <X className="w-6 h-6" />
-            </Button>
-          </div>
+    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="w-[calc(100%-1.5rem)] max-w-md overflow-visible border-0 bg-transparent shadow-none sm:rounded-2xl [&>button:last-child]:hidden [&>div]:overflow-visible [&>div]:p-0"
+      >
+        <div className="space-y-3">
+        <DialogTitle className="sr-only">{userName}</DialogTitle>
 
-          <img
-            src={avatarUrl}
-            alt={userName}
-            className="max-w-full max-h-full object-contain rounded-lg"
-          />
+        <div className="relative overflow-hidden rounded-2xl bg-black">
+          <img src={avatarUrl} alt={userName} className="max-h-[70vh] w-full object-contain" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {hasActions && (
+          <div className="flex gap-2">
+            {onChange && (
+              <Button variant="soft" size="field" onClick={onChange} className="flex-1 gap-2 bg-background hover:bg-background/85 dark:bg-neutral-800 dark:hover:bg-neutral-700">
+                <Camera />
+                {changeLabel}
+              </Button>
+            )}
+            {onRemove && (
+              <Button variant="soft" size="field" onClick={onRemove} className="flex-1 gap-2 bg-background text-destructive hover:bg-background/85 hover:text-destructive dark:bg-neutral-800 dark:hover:bg-neutral-700">
+                <Trash2 />
+                {removeLabel}
+              </Button>
+            )}
+          </div>
+        )}
         </div>
       </DialogContent>
     </Dialog>

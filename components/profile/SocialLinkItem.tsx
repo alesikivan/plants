@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { SocialLink } from '@/lib/types/user';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -14,14 +13,17 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Trash2, Edit2, Mail, Phone, Send, Instagram, Check } from 'lucide-react';
-
-const SOCIAL_ICONS: Record<string, React.ReactNode> = {
-  telegram: <Send className="w-4 h-4" />,
-  instagram: <Instagram className="w-4 h-4" />,
-  phone: <Phone className="w-4 h-4" />,
-  email: <Mail className="w-4 h-4" />,
-};
+import { Check, EyeOff, Pencil, Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softGroupClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
+import { SOCIAL_ICONS } from './social-icons';
 
 interface SocialLinkItemProps {
   link: SocialLink;
@@ -30,45 +32,33 @@ interface SocialLinkItemProps {
   isReadOnly?: boolean;
 }
 
-export function SocialLinkItem({
-  link,
-  onUpdate,
-  onDelete,
-  isReadOnly = false,
-}: SocialLinkItemProps) {
+// Own profile: one row of the contacts group (icon, type, value, "only you" mark, edit/delete).
+// Public profile: a chip; tap copies the value.
+export function SocialLinkItem({ link, onUpdate, onDelete, isReadOnly = false }: SocialLinkItemProps) {
   const t = useTranslations('SocialLinkItem');
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [editValue, setEditValue] = useState(link.value);
   const [editIsPublic, setEditIsPublic] = useState(link.isPublic);
   const [isCopied, setIsCopied] = useState(false);
+  const Icon = SOCIAL_ICONS[link.type];
+
+  // Re-sync the form with the saved link every time the dialog opens
+  useEffect(() => {
+    if (isEditOpen) {
+      setEditValue(link.value);
+      setEditIsPublic(link.isPublic);
+    }
+  }, [isEditOpen, link.value, link.isPublic]);
+
+  const canSave = !!editValue.trim() && (editValue.trim() !== link.value || editIsPublic !== link.isPublic);
 
   const handleSave = () => {
-    onUpdate({
-      ...link,
-      value: editValue,
-      isPublic: editIsPublic,
-    });
+    if (!editValue.trim()) return;
+    onUpdate({ ...link, value: editValue.trim(), isPublic: editIsPublic });
     setIsEditOpen(false);
   };
 
-  const getLinkUrl = () => {
-    if (link.type === 'telegram') {
-      return `https://t.me/${link.value.replace('@', '')}`;
-    }
-    if (link.type === 'instagram') {
-      return `https://instagram.com/${link.value.replace('@', '')}`;
-    }
-    if (link.type === 'email') {
-      return `mailto:${link.value}`;
-    }
-    if (link.type === 'phone') {
-      return `tel:${link.value}`;
-    }
-    return '#';
-  };
-
-  const handleCopy = async (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(link.value);
       setIsCopied(true);
@@ -78,108 +68,113 @@ export function SocialLinkItem({
     }
   };
 
+  if (isReadOnly) {
+    return (
+      <button
+        type="button"
+        onClick={handleCopy}
+        title={link.value}
+        className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-muted/60 px-3.5 text-[14px] transition-colors hover:bg-muted dark:bg-white/[0.05] dark:hover:bg-white/[0.09]"
+      >
+        {isCopied ? (
+          <Check className="h-4 w-4 shrink-0 text-primary" />
+        ) : (
+          Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+        )}
+        <span className="truncate">{isCopied ? t('copied') : link.value}</span>
+      </button>
+    );
+  }
+
   return (
     <>
-      <div className="flex items-center justify-between gap-4 py-2 px-3 rounded-lg">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          {/* Icon */}
-          <div className="text-gray-600 dark:text-gray-400 flex-shrink-0">
-            {SOCIAL_ICONS[link.type]}
-          </div>
+      <div className="flex items-center gap-3 px-4 py-3">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-background text-foreground/70 dark:bg-white/[0.08]">
+          {Icon && <Icon className="h-4 w-4" strokeWidth={1.75} />}
+        </span>
 
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-              {t(`types.${link.type}`) || link.type}
-            </p>
-            <button
-              onClick={handleCopy}
-              className="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all text-left cursor-pointer"
-            >
-              {isCopied ? (
-                <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
-                  <Check className="w-3.5 h-3.5" />
-                  {t('copied')}
-                </span>
-              ) : (
-                link.value
-              )}
-            </button>
-          </div>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            {t(`types.${link.type}`)}
+            {!link.isPublic && (
+              <span className="inline-flex items-center gap-1">
+                · <EyeOff className="h-3 w-3" /> {t('onlyYou')}
+              </span>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="block max-w-full truncate text-left text-[15px] transition-colors hover:text-foreground/70"
+            title={link.value}
+          >
+            {isCopied ? <span className="text-primary">{t('copied')}</span> : link.value}
+          </button>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Status indicator circle */}
-          <div
-            className={`w-2.5 h-2.5 rounded-full ${
-              link.isPublic
-                ? 'bg-green-500'
-                : 'bg-yellow-500'
-            }`}
-          />
-
-          {!isReadOnly && (
-            <div className="flex gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsEditOpen(true)}
-                className="h-7 w-7 p-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-              >
-                <Edit2 className="w-3.5 h-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onDelete}
-                className="h-7 w-7 p-0 text-gray-400 hover:text-red-600"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
-            </div>
-          )}
+        <div className="flex shrink-0 gap-1">
+          <button
+            type="button"
+            onClick={() => setIsEditOpen(true)}
+            aria-label={t('edit')}
+            title={t('edit')}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-foreground dark:hover:bg-white/[0.08]"
+          >
+            <Pencil className="h-4 w-4" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={t('delete')}
+            title={t('delete')}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-destructive dark:hover:bg-white/[0.08]"
+          >
+            <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+          </button>
         </div>
       </div>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>
-              {t('editTitle', { type: t(`types.${link.type}`) || link.type })}
-            </DialogTitle>
+        <DialogContent className={softDialogContentClass} aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
+          <DialogHeader className={softDialogHeaderClass}>
+            <DialogTitle className={softDialogTitleClass}>{t(`types.${link.type}`)}</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-5 py-4">
-            <div>
-              <Label htmlFor="edit-value" className="text-sm mb-2 block">
-                {t('valueLabel')}
-              </Label>
+          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor={`edit-value-${link.type}`} className={softLabelClass}>{t('valueLabel')}</label>
               <Input
-                id="edit-value"
+                id={`edit-value-${link.type}`}
+                variant="soft"
                 value={editValue}
                 onChange={(e) => setEditValue(e.target.value)}
-                placeholder={t(`placeholders.${link.type}`) || ''}
-                className="h-10"
+                placeholder={t(`placeholders.${link.type}`)}
+                autoComplete="off"
               />
             </div>
 
-            <div className="flex items-center justify-between gap-4 pt-2">
-              <Label htmlFor="edit-public" className="text-sm">
-                {t('showInProfileLabel')}
-              </Label>
-              <Switch
-                id="edit-public"
-                checked={editIsPublic}
-                onCheckedChange={setEditIsPublic}
-              />
+            <div className={softGroupClass}>
+              <label htmlFor={`edit-public-${link.type}`} className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3.5">
+                <span className="min-w-0">
+                  <span className="block text-[15px]">{t('showInProfileLabel')}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{t('showInProfileHint')}</span>
+                </span>
+                <Switch id={`edit-public-${link.type}`} checked={editIsPublic} onCheckedChange={setEditIsPublic} />
+              </label>
             </div>
-          </div>
 
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
-              {t('cancelButton')}
-            </Button>
-            <Button onClick={handleSave}>{t('saveButton')}</Button>
-          </DialogFooter>
+            <DialogFooter className={softDialogFooterClass}>
+              <Button
+                type="submit"
+                variant={canSave ? 'flat' : 'flat-muted'}
+                size="field"
+                disabled={!canSave}
+                className={cn('w-full', !canSave && 'disabled:opacity-100')}
+              >
+                {t('saveButton')}
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>

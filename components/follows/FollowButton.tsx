@@ -6,6 +6,13 @@ import { Loader2 } from 'lucide-react';
 import { followsApi } from '@/lib/api/follows';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+} from '@/components/ui/soft-styles';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -70,10 +77,8 @@ export function FollowButton({ userId, isFollowing, onToggle, className }: Follo
         onClick={handleClick}
         disabled={loading}
         className={cn(
-          'inline-flex items-center gap-1.5 text-sm font-medium rounded-full px-3.5 py-1.5 transition-all disabled:opacity-50',
-          following
-            ? 'bg-muted text-muted-foreground hover:bg-muted/70'
-            : 'bg-primary text-primary-foreground hover:bg-primary/90',
+          buttonVariants({ variant: following ? 'soft' : 'flat', size: 'chip' }),
+          'gap-1.5 px-3.5 disabled:opacity-50',
           className,
         )}
       >
@@ -82,14 +87,16 @@ export function FollowButton({ userId, isFollowing, onToggle, className }: Follo
       </button>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className={softAlertContentClass}>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('unfollowConfirm.title')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('unfollowConfirm.description')}</AlertDialogDescription>
+            <AlertDialogTitle className={softAlertTitleClass}>{t('unfollowConfirm.title')}</AlertDialogTitle>
+            <AlertDialogDescription className="text-[15px] leading-relaxed">{t('unfollowConfirm.description')}</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('unfollowConfirm.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={doUnfollow}>
+          <AlertDialogFooter className={softAlertFooterClass}>
+            <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
+              {t('unfollowConfirm.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={doUnfollow} className={buttonVariants({ variant: 'flat-destructive', size: 'field' })}>
               {t('unfollowConfirm.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
