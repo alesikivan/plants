@@ -1,45 +1,29 @@
 'use client';
 
-import Link from 'next/link';
-import { useTranslations, useLocale } from 'next-intl';
-import { usePathname, useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
+import { useLocale } from 'next-intl';
 import { Logo } from '@/components/logo';
-import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { HomeNav } from '@/components/home/HomeNav';
+import { HomeAuthButtons } from '@/components/home/HomeAuthButtons';
+import { LocaleSwitcher } from '@/components/home/LocaleSwitcher';
+import { Link } from '@/i18n/navigation';
 import type { AppLocale } from '@/i18n/routing';
 
+// Guest pages header (redesign): same nav as the landing — logo, language, sign in / start
 export function PublicHeader() {
-  const t = useTranslations('PublicHeader');
   const locale = useLocale() as AppLocale;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo & Title */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors text-primary">
-              <Logo size="sm" />
-            </div>
-
-            <h3 className="text-xl font-bold">
-              <span className="text-primary">Plant</span>
-              <span className="text-foreground">Sheep</span>
-            </h3>
-          </Link>
-
-          {/* Language Selector & Sign Up Button */}
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher locale={locale} />
-
-            {/* <Link href="/register" className='cursor-pointer'>
-              <Button size="sm" className="px-4 gap-2 bg-gradient-to-r from-primary to-primary/80 hover:from-primary hover:to-primary font-semibold">
-                {t('startFree')}
-              </Button>
-            </Link> */}
-          </div>
+    <HomeNav>
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-5">
+        <Link href="/" className="group flex items-center gap-2">
+          <Logo size="sm" className="h-7 w-7 transition-transform duration-300 group-hover:-rotate-6 dark:invert" />
+          <span className="text-[15px] font-semibold tracking-tight">PlantSheep</span>
+        </Link>
+        <div className="flex items-center gap-2">
+          <LocaleSwitcher locale={locale} />
+          <HomeAuthButtons variant="nav" />
         </div>
       </div>
-    </header>
+    </HomeNav>
   );
 }

@@ -5,7 +5,13 @@ import { useParams, useRouter, useSearchParams, usePathname } from 'next/navigat
 import { useTranslations, useLocale } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Check, Copy, EyeOff, Heart, Leaf, Search, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, EyeOff, Heart, Leaf, Loader2, Search, X } from 'lucide-react';
+import {
+  softEmptyIconClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { usersApi } from '@/lib/api';
 import { Wishlist, getWishlistPhotoUrl } from '@/lib/api/wishlist';
 import { getDisplayName } from '@/lib/utils/language';
@@ -132,70 +138,67 @@ export default function UserWishlistClient({
   const profileHref = profileId ? `/profile/${profileId}` : '#';
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 animate-in fade-in slide-in-from-top-2 duration-500">
+      <div className="space-y-5">
         {!isGuest && (
-          <Button
-            variant="ghost"
-            onClick={() => router.back()}
-            className="gap-2 transition-all active:scale-95 w-fit"
-          >
-            <ArrowLeft className="w-4 h-4" />
+          <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+            <ArrowLeft />
             {t('header.backButton')}
           </Button>
         )}
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2">
-              <Heart className="w-6 h-6 text-pink-500" />
-              {t('header.title')}
-            </h1>
+          <div className="flex items-center gap-1">
+            <h1 className="font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
             <button
               onClick={() => {
                 navigator.clipboard.writeText(window.location.href);
                 setCopied(true);
                 setTimeout(() => setCopied(false), 2000);
               }}
-              className="ml-1 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]"
               title={t('header.copyLink')}
+              aria-label={t('header.copyLink')}
             >
-              {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
             </button>
           </div>
-          {isGuest && profileName ? (
-            <p className="text-muted-foreground text-sm">
-              {t('header.descriptionGuest')}{' '}
-              <Link href={profileHref} className="font-medium text-primary hover:underline">
-                {profileName}
-              </Link>
-            </p>
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('header.description')}</p>
-          )}
+          <p className="mt-1 text-[15px] text-muted-foreground">
+            {profileName ? (
+              <>
+                {t('header.descriptionGuest')}{' '}
+                <Link href={profileHref} className="text-primary transition-colors hover:text-primary/80 hover:underline hover:underline-offset-4">
+                  {profileName}
+                </Link>
+              </>
+            ) : (
+              t('header.description')
+            )}
+          </p>
         </div>
       </div>
 
-      {/* Guest banner */}
       {isGuest && <WishlistDiscoverBanner />}
 
       {/* Search */}
       {!isHidden && (
-        <div className="relative !my-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={searchInputRef}
+            variant="soft"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('search.placeholder')}
-            className="pl-9 pr-9"
+            className="h-10 pl-9 pr-9"
           />
           {search && (
             <button
               onClick={() => handleSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              aria-label={t('search.clear')}
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -203,37 +206,34 @@ export default function UserWishlistClient({
 
       {/* Content */}
       {isLoading ? (
-        <div className="flex items-center justify-center h-64 animate-in fade-in duration-500">
-          <div className="text-center space-y-2">
-            <Heart className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-            <p className="text-muted-foreground">{t('loading')}</p>
-          </div>
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : isHidden ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
-          <EyeOff className="w-16 h-16 text-muted-foreground/50 mb-4" />
-          <h3 className="text-xl font-semibold mb-2">{t('hidden.title')}</h3>
-          <p className="text-muted-foreground">{t('hidden.description')}</p>
+        <div className={softEmptyPanelClass}>
+          <EyeOff className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('hidden.title')}</h3>
+          <p className={softEmptyTextClass}>{t('hidden.description')}</p>
         </div>
       ) : wishlist.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-64 text-center animate-in fade-in zoom-in-95 duration-700">
+        <div className={softEmptyPanelClass}>
           {search ? (
             <>
-              <Search className="w-16 h-16 text-muted-foreground/50 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">{t('emptySearch.title')}</h3>
-              <p className="text-muted-foreground">{t('emptySearch.description')}</p>
+              <Search className={softEmptyIconClass} strokeWidth={1.5} />
+              <h3 className={softEmptyTitleClass}>{t('emptySearch.title')}</h3>
+              <p className={softEmptyTextClass}>{t('emptySearch.description')}</p>
             </>
           ) : (
             <>
-              <Heart className="w-16 h-16 text-muted-foreground/50 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">{t('empty.title')}</h3>
-              <p className="text-muted-foreground">{t('empty.description')}</p>
+              <Heart className={softEmptyIconClass} strokeWidth={1.5} />
+              <h3 className={softEmptyTitleClass}>{t('empty.title')}</h3>
+              <p className={softEmptyTextClass}>{t('empty.description')}</p>
             </>
           )}
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-4 !mt-2">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
             {wishlist.map((item) => {
               const genus = typeof item.genusId === 'object' ? item.genusId : null;
               const variety = typeof item.varietyId === 'object' ? item.varietyId : null;
@@ -242,26 +242,27 @@ export default function UserWishlistClient({
               const photoUrl = getWishlistPhotoUrl(item.photo);
               return (
                 <div key={item._id}>
-                  <div className="aspect-square relative bg-background rounded-lg overflow-hidden mb-2 shadow-sm">
+                  <div className="mb-2.5 aspect-square overflow-hidden rounded-xl bg-muted dark:bg-white/[0.06]">
                     {photoUrl ? (
-                      <img
-                        src={photoUrl}
-                        alt={genusName || ''}
-                        className="w-full h-full object-cover cursor-pointer"
-                        onClick={() => setPhotoDialogUrl(photoUrl)}
-                      />
+                      <button type="button" onClick={() => setPhotoDialogUrl(photoUrl)} className="h-full w-full">
+                        <img
+                          src={photoUrl}
+                          alt={genusName || ''}
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                        />
+                      </button>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-muted/20">
-                        <Leaf className="w-10 h-10 text-muted-foreground/20" />
+                      <div className="flex h-full w-full items-center justify-center">
+                        <Leaf className="h-10 w-10 text-muted-foreground/30" strokeWidth={1.25} />
                       </div>
                     )}
                   </div>
-                  <div className="text-center space-y-0.5">
-                    <p className="font-medium text-xs text-foreground/90 truncate">{genusName}</p>
+                  <div className="min-w-0 space-y-0.5 px-0.5">
+                    <p className="truncate text-sm font-medium">{genusName}</p>
                     {varietyName ? (
-                      <p className="text-xs text-muted-foreground truncate">{varietyName}</p>
+                      <p className="truncate text-[13px] text-muted-foreground">{varietyName}</p>
                     ) : item.note ? (
-                      <p className="text-xs text-muted-foreground">{item.note}</p>
+                      <p className="line-clamp-2 text-[13px] text-muted-foreground">{item.note}</p>
                     ) : null}
                   </div>
                 </div>
@@ -269,27 +270,16 @@ export default function UserWishlistClient({
             })}
           </div>
 
-          {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-3 pt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 1 || isLoading}
-              >
-                {t('pagination.prev')}
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <Button variant="soft" size="chip" onClick={() => handlePageChange(page - 1)} disabled={page <= 1 || isLoading} className="w-8 px-0" aria-label={t('pagination.prev')}>
+                <ChevronLeft />
               </Button>
-              <span className="text-sm text-muted-foreground">
+              <span className="px-2 text-[13px] tabular-nums text-muted-foreground">
                 {t('pagination.page', { page, total: totalPages })}
               </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages || isLoading}
-              >
-                {t('pagination.next')}
+              <Button variant="soft" size="chip" onClick={() => handlePageChange(page + 1)} disabled={page >= totalPages || isLoading} className="w-8 px-0" aria-label={t('pagination.next')}>
+                <ChevronRight />
               </Button>
             </div>
           )}
@@ -297,11 +287,7 @@ export default function UserWishlistClient({
       )}
 
       {photoDialogUrl && (
-        <PhotoGallery
-          photos={[photoDialogUrl]}
-          initialIndex={0}
-          onClose={() => setPhotoDialogUrl(null)}
-        />
+        <PhotoGallery photos={[photoDialogUrl]} initialIndex={0} onClose={() => setPhotoDialogUrl(null)} />
       )}
     </div>
   );

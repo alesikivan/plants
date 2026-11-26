@@ -1,8 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { Shelf, getShelfPhotoUrl, getPlantPhotoUrl } from '@/lib/api';
-import { Layers } from 'lucide-react';
+import { Layers, Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -13,18 +12,14 @@ interface ShelfCardProps {
 }
 
 export function ShelfCard({ shelf, index = 0, href }: ShelfCardProps) {
-  const t = useTranslations('ShelfCard');
   const plantsCount = shelf.plantsCount || (shelf.plants || []).length;
 
   return (
     <Link href={href ?? `/shelves/${shelf._id}`} className="group block">
-      <ShelfCover shelf={shelf} className="mb-2.5" />
+      <ShelfCover shelf={shelf} className="mb-2.5" count={plantsCount} />
 
-      <div className="min-w-0 space-y-0.5 px-0.5">
+      <div className="min-w-0 px-0.5">
         <h3 className="truncate text-sm font-medium text-foreground">{shelf.name}</h3>
-        <p className="truncate text-[13px] text-muted-foreground">
-          {plantsCount > 0 ? t('plantsCount', { count: plantsCount }) : t('empty')}
-        </p>
       </div>
     </Link>
   );
@@ -33,10 +28,12 @@ export function ShelfCard({ shelf, index = 0, href }: ShelfCardProps) {
 interface ShelfCoverProps {
   shelf: Pick<Shelf, 'name' | 'photo' | 'plants'>;
   className?: string;
+  /** Plant count badge in the corner (as before the redesign); hidden when 0/undefined */
+  count?: number;
 }
 
 // Square shelf cover: its own photo, otherwise a small fan of the first plant photos, otherwise an icon
-export function ShelfCover({ shelf, className }: ShelfCoverProps) {
+export function ShelfCover({ shelf, className, count }: ShelfCoverProps) {
   const shelfPhotoUrl = getShelfPhotoUrl(shelf.photo);
   const plantPhotos = (shelf.plants || [])
     .map(plant => getPlantPhotoUrl(plant.photo))
@@ -91,6 +88,12 @@ export function ShelfCover({ shelf, className }: ShelfCoverProps) {
             <Layers className="h-10 w-10 text-muted-foreground/30" strokeWidth={1.25} />
           </div>
         )}
+      {!!count && count > 0 && (
+        <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-background/90 px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-sm">
+          <Leaf className="h-3 w-3" />
+          {count}
+        </div>
+      )}
     </div>
   );
 }

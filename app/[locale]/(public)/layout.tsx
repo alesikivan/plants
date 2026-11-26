@@ -13,7 +13,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <PublicHeader />
-      <main className="container mx-auto px-4 py-8">
+      {/* pt-14 clears the fixed nav */}
+      <main className="mx-auto max-w-4xl px-5 pb-12 pt-20 sm:pt-24">
         {children}
       </main>
     </div>

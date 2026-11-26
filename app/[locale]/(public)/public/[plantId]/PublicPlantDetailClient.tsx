@@ -3,14 +3,19 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
-import { Card, CardContent } from '@/components/ui/card';
-import { Calendar, FileText, Leaf, AlertCircle } from 'lucide-react';
+import { useTranslations, useLocale, useFormatter } from 'next-intl';
+import { Leaf, AlertCircle, EyeOff, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softEmptyIconClass,
+  softEmptyPanelClass,
+  softEmptyTitleClass,
+  softGroupClass,
+} from '@/components/ui/soft-styles';
 import { plantsApi, Plant, Genus, Variety, getPlantPhotoUrl } from '@/lib/api';
 import { getDisplayName } from '@/lib/utils/language';
 import { PlantHistoryTimeline } from '@/components/plants/PlantHistoryTimeline';
 import { PhotoGallery } from '@/components/plants/PhotoGallery';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { DiscoverBanner } from '@/components/public/DiscoverBanner';
 import { PlantHistory } from '@/lib/api';
 
@@ -30,6 +35,7 @@ export default function PublicPlantDetailClient({
 }: PublicPlantDetailClientProps) {
   const t = useTranslations('PublicPlantDetailPage');
   const locale = useLocale();
+  const format = useFormatter();
   const params = useParams();
   const [plant, setPlant] = useState<PublicPlant | null>(initialPlant);
   const [isLoading, setIsLoading] = useState(!initialPlant);
@@ -63,22 +69,17 @@ export default function PublicPlantDetailClient({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64 fade-in duration-300">
-        <div className="text-center space-y-2">
-          <Leaf className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-          <p className="text-muted-foreground">{t('loading')}</p>
-        </div>
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="space-y-6 fade-in slide-in-from-bottom-2 duration-700">
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+      <div className={softEmptyPanelClass}>
+        <AlertCircle className={softEmptyIconClass} strokeWidth={1.5} />
+        <h1 className={softEmptyTitleClass}>{error}</h1>
       </div>
     );
   }
@@ -87,115 +88,73 @@ export default function PublicPlantDetailClient({
     return null;
   }
 
+  const lang = locale === 'ru' ? 'ru' : 'en';
   const genus = typeof plant.genusId === 'object' ? (plant.genusId as Genus) : null;
   const variety = typeof plant.varietyId === 'object' ? (plant.varietyId as Variety) : null;
-
-  const plantName = [getDisplayName(genus, locale === 'ru' ? 'ru' : 'en'), getDisplayName(variety, locale === 'ru' ? 'ru' : 'en')]
-    .filter(Boolean)
-    .join(' - ');
-
+  const genusName = getDisplayName(genus, lang);
+  const varietyName = getDisplayName(variety, lang);
+  const plantName = [genusName, varietyName].filter(Boolean).join(' - ');
   const photoUrl = getPlantPhotoUrl(plant.photo);
+  const hasDetails = !!plant.owner || !!plant.purchaseDate;
 
   return (
-    <div className="space-y-6 fade-in slide-in-from-bottom-2 duration-700">
-      <Card className="fade-in slide-in-from-bottom-2 duration-500">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-            <div className="flex-shrink-0 w-full sm:w-48 md:w-56">
-              <div className="aspect-square relative bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden rounded-lg group">
-                {photoUrl ? (
-                  <button
-                    onClick={() => setIsPhotoGalleryOpen(true)}
-                    className="w-full h-full hover:bg-black/5 transition-colors"
-                  >
-                    <img
-                      src={photoUrl}
-                      alt={plantName}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </button>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-muted-foreground/40">
-                    <Leaf className="w-12 h-12" />
-                  </div>
-                )}
+    <div className="mx-auto max-w-4xl space-y-12">
+      {/* Plant: photo + name + details (same layout as the in-app plant page) */}
+      <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
+        <div className="w-full shrink-0 sm:w-60 md:w-72">
+          <div className="aspect-square overflow-hidden rounded-2xl bg-muted dark:bg-white/[0.06]">
+            {photoUrl ? (
+              <button type="button" onClick={() => setIsPhotoGalleryOpen(true)} className="h-full w-full">
+                <img src={photoUrl} alt={plantName} className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]" />
+              </button>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Leaf className="h-16 w-16 text-muted-foreground/30" strokeWidth={1.25} />
               </div>
-            </div>
+            )}
+          </div>
+        </div>
 
-            <div className="flex-1 space-y-4">
-              <div>
-                <h1 className="text-3xl font-bold text-foreground">{plantName}</h1>
-                {plant?.owner && (
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {t('plantInfo.owner')}{' '}
+        <div className="min-w-0 flex-1 space-y-6">
+          <div>
+            <h1 className="break-words font-serif text-[26px] font-normal leading-tight tracking-tight sm:text-3xl">{genusName}</h1>
+            {varietyName && <p className="mt-1 text-[17px] text-muted-foreground">{varietyName}</p>}
+          </div>
+
+          {hasDetails && (
+            <dl className={softGroupClass}>
+              {plant.owner && (
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <dt className="text-[15px] text-muted-foreground">{t('plantInfo.owner')}</dt>
+                  <dd className="min-w-0">
                     <Link
                       href={`/profile/${plant.owner._id}`}
-                      className="font-medium text-primary hover:underline transition-colors"
+                      className="block truncate text-right text-[15px] text-primary transition-colors hover:text-primary/80 hover:underline hover:underline-offset-4"
                     >
                       {plant.owner.name}
                     </Link>
-                  </p>
-                )}
-              </div>
+                  </dd>
+                </div>
+              )}
+              {plant.purchaseDate && (
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <dt className="text-[15px] text-muted-foreground">{t('plantInfo.purchaseDate')}</dt>
+                  <dd className="text-right text-[15px]">
+                    {format.dateTime(new Date(plant.purchaseDate), { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
 
-              <div className="space-y-3">
-                {genus && (
-                  <div className="flex items-start gap-3">
-                    <Leaf className="w-4 h-4 mt-1 text-primary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t('plantInfo.genus')}</p>
-                      <p className="font-medium">{getDisplayName(genus, locale === 'ru' ? 'ru' : 'en')}</p>
-                    </div>
-                  </div>
-                )}
-
-                {variety && (
-                  <div className="flex items-start gap-3">
-                    <Leaf className="w-4 h-4 mt-1 text-primary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t('plantInfo.variety')}</p>
-                      <p className="font-medium">{getDisplayName(variety, locale === 'ru' ? 'ru' : 'en')}</p>
-                    </div>
-                  </div>
-                )}
-
-                {plant.purchaseDate && (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="w-4 h-4 mt-1 text-primary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t('plantInfo.purchaseDate')}</p>
-                      <p className="font-medium">
-                        {new Date(plant.purchaseDate).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {plant.description && (
-                  <div className="flex items-start gap-3">
-                    <FileText className="w-4 h-4 mt-1 text-primary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">{t('plantInfo.description')}</p>
-                      <p className="font-medium whitespace-pre-wrap">{plant.description}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          {plant.description && (
+            <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{plant.description}</p>
+          )}
+        </div>
+      </section>
 
       {isPhotoGalleryOpen && photoUrl && (
-        <PhotoGallery
-          photos={[photoUrl]}
-          initialIndex={0}
-          onClose={() => setIsPhotoGalleryOpen(false)}
-        />
+        <PhotoGallery photos={[photoUrl]} initialIndex={0} onClose={() => setIsPhotoGalleryOpen(false)} />
       )}
 
       <DiscoverBanner />
@@ -203,10 +162,13 @@ export default function PublicPlantDetailClient({
       {plant.showPlantHistory ? (
         <PlantHistoryTimeline plantId={plant._id} isPublic={true} initialHistory={initialHistory} />
       ) : (
-        <Alert>
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>{t('history.hidden')}</AlertDescription>
-        </Alert>
+        <section className="space-y-5">
+          <h2 className="font-serif text-2xl font-normal tracking-tight">{t('history.title')}</h2>
+          <div className={cn(softEmptyPanelClass, 'flex-row justify-center gap-2 py-8 text-[15px] text-muted-foreground')}>
+            <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+            <span>{t('history.hidden')}</span>
+          </div>
+        </section>
       )}
     </div>
   );

@@ -1161,18 +1161,18 @@
   "UserWishlistPage": {
     "header": {
       "title": "Wishlist",
-      "description": "User's desired plants",
-      "descriptionGuest": "Desired plants of",
+      "description": "Plants this grower wants to get",
+      "descriptionGuest": "Plants wanted by",
       "backButton": "Back",
       "copyLink": "Copy link"
     },
     "search": {
-      "placeholder": "Search by name...",
+      "placeholder": "Search by name",
       "clear": "Clear"
     },
     "empty": {
-      "title": "Wishlist is empty",
-      "description": "This user has no desired plants"
+      "title": "Nothing here yet",
+      "description": "Nothing has been added to this wishlist yet"
     },
     "emptySearch": {
       "title": "Nothing found",
@@ -1180,7 +1180,7 @@
     },
     "hidden": {
       "title": "Wishlist hidden",
-      "description": "User hid their wishlist"
+      "description": "This person chose not to show their wishlist"
     },
     "loading": "Loading...",
     "total": "{count} plants",
@@ -1236,18 +1236,19 @@
   "PublicPlantDetailPage": {
     "loading": "Loading...",
     "plantInfo": {
-      "owner": "Owner:",
+      "owner": "Author",
       "genus": "Genus",
       "variety": "Variety",
-      "purchaseDate": "Purchase date",
+      "purchaseDate": "Purchased",
       "description": "Description"
     },
     "errors": {
-      "notFound": "Plant not found or hidden by owner",
+      "notFound": "The plant wasn’t found or the author has hidden it",
       "loadError": "Error loading plant"
     },
     "history": {
-      "hidden": "Plant history is hidden by owner"
+      "hidden": "The author has hidden this plant’s history",
+      "title": "History"
     }
   },
   "UserPlantDetailPage": {
@@ -1477,7 +1478,7 @@
     "loadError": "Error loading shelf",
     "shelfHidden": {
       "title": "Shelf is hidden",
-      "description": "The user has hidden their shelves"
+      "description": "This person chose not to show their shelves"
     },
     "shelfInfo": {
       "title": "Shelf information",
@@ -1488,11 +1489,13 @@
     "plants": {
       "title": "Plants on shelf",
       "description": "Click on a plant to see details",
-      "empty": "No plants on this shelf yet"
+      "empty": "Empty for now",
+      "emptyTitle": "This shelf is empty"
     },
     "copyLinkTooltip": "Copy shelf link",
-    "copyLinkSuccess": "Link copied to clipboard",
-    "copyLinkError": "Failed to copy link"
+    "copyLinkSuccess": "Link copied",
+    "copyLinkError": "Failed to copy link",
+    "plantsCount": "{count, plural, one {# plant} other {# plants}}"
   },
   "Notifications": {
     "title": "Notifications",
