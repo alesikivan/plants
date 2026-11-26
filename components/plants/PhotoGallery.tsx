@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, X, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -69,62 +69,47 @@ export function PhotoGallery({ photos, initialIndex, onClose }: PhotoGalleryProp
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  // Round translucent control on top of the photo (same as the avatar viewer)
+  const controlClass =
+    'flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-black/65';
+
   return (
-    <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl p-0 bg-black/95 border-none">
-        <div className="relative w-full h-[80vh] flex items-center justify-center">
-          <div className="absolute top-4 right-4 z-10 flex gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleDownload}
-              className="text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95"
-              title={t('downloadTooltip')}
-            >
-              <Download className="w-6 h-6" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95"
-            >
-              <X className="w-6 h-6" />
-            </Button>
+    <Dialog open={true} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        aria-describedby={undefined}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="w-[calc(100%-1.5rem)] max-w-4xl overflow-visible border-0 bg-transparent shadow-none sm:rounded-2xl [&>button:last-child]:hidden [&>div]:overflow-visible [&>div]:p-0"
+      >
+        <DialogTitle className="sr-only">{`Photo ${currentIndex + 1}`}</DialogTitle>
+        {/* The frame hugs the photo (no black bars around portrait/square shots) */}
+        <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-2xl bg-black">
+          <img
+            src={photos[currentIndex]}
+            alt={`Photo ${currentIndex + 1}`}
+            className="block max-h-[80vh] w-auto max-w-full object-contain"
+          />
+
+          <div className="absolute right-3 top-3 z-10 flex gap-2">
+            <button type="button" onClick={handleDownload} className={controlClass} title={t('downloadTooltip')} aria-label={t('downloadTooltip')}>
+              <Download className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={onClose} className={controlClass} aria-label="Close">
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           {photos.length > 1 && (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handlePrevious}
-                className="absolute left-4 z-10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95"
-              >
-                <ChevronLeft className="w-8 h-8" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleNext}
-                className="absolute right-4 z-10 text-white hover:bg-white/20 transition-all hover:scale-110 active:scale-95"
-              >
-                <ChevronRight className="w-8 h-8" />
-              </Button>
+              <button type="button" onClick={handlePrevious} className={cn(controlClass, 'absolute left-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2')} aria-label="Previous">
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button type="button" onClick={handleNext} className={cn(controlClass, 'absolute right-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2')} aria-label="Next">
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/45 px-3 py-1 text-[13px] tabular-nums text-white backdrop-blur-sm">
+                {currentIndex + 1} / {photos.length}
+              </div>
             </>
-          )}
-
-          <img
-            src={photos[currentIndex]}
-            alt={`Photo ${currentIndex + 1}`}
-            className="max-w-full max-h-full object-contain"
-          />
-
-          {photos.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/50 text-white px-3 py-1 rounded-full text-sm">
-              {currentIndex + 1} / {photos.length}
-            </div>
           )}
         </div>
       </DialogContent>

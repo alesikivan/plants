@@ -140,9 +140,9 @@ export default function UserWishlistClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="space-y-5">
+      <div className="space-y-4">
         {!isGuest && (
-          <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+          <Button variant="soft" size="chip" onClick={() => router.back()} className="mt-2 gap-1.5">
             <ArrowLeft />
             {t('header.backButton')}
           </Button>

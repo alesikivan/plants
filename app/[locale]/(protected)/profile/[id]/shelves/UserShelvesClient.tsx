@@ -52,8 +52,8 @@ export default function UserShelvesClient({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-5">
-        <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+      <div className="space-y-4">
+        <Button variant="soft" size="chip" onClick={() => router.back()} className="mt-2 gap-1.5">
           <ArrowLeft />
           {t('header.backButton')}
         </Button>

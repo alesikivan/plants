@@ -94,7 +94,7 @@ export default function UserShelfDetailClient({
   }
 
   const backChip = user && (
-    <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+    <Button variant="soft" size="chip" onClick={() => router.back()} className="mt-2 gap-1.5">
       <ArrowLeft />
       {t('back')}
     </Button>
@@ -102,7 +102,7 @@ export default function UserShelfDetailClient({
 
   if (isHidden) {
     return (
-      <div className="mx-auto max-w-6xl space-y-8">
+      <div className="mx-auto max-w-6xl space-y-4">
         {backChip}
         <div className={softEmptyPanelClass}>
           <EyeOff className={softEmptyIconClass} strokeWidth={1.5} />
@@ -119,7 +119,8 @@ export default function UserShelfDetailClient({
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 pb-4">
-      {backChip}
+      {/* Equal 16px gap above and below the back button */}
+      {backChip && <div className="-mb-8">{backChip}</div>}
 
       {/* Shelf: cover + name + author + plant count (same layout as the owner's shelf page) */}
       <section className="flex items-center gap-5 sm:gap-6">

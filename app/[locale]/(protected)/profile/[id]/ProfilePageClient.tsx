@@ -162,11 +162,14 @@ export default function ProfilePageClient({
   return (
     <div className="mx-auto max-w-3xl space-y-12 pb-4">
       <section className="space-y-6">
+        {/* 16px above (shell py-2 + mt-2) and below (section space-y-6 offset by -mb-2) */}
         {currentUser && (
-          <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
-            <ArrowLeft />
-            {t('header.backButton')}
-          </Button>
+          <div className="-mb-2 mt-2">
+            <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+              <ArrowLeft />
+              {t('header.backButton')}
+            </Button>
+          </div>
         )}
 
         {/* Hero: avatar + name on the left, stats on the right (below on phones) */}

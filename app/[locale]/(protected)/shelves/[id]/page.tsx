@@ -121,8 +121,8 @@ export default function ShelfDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 pb-4">
-      {/* Top bar: back on the left, quiet actions on the right */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Top bar: equal 16px gap above (shell py-2 + pt-2) and below (space-y-12 offset by -mb-8) */}
+      <div className="-mb-8 flex items-center justify-between gap-2 pt-2">
         <Button variant="soft" size="chip" onClick={() => router.push('/shelves')} className="gap-1.5">
           <ArrowLeft />
           {t('header.backButton')}

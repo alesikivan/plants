@@ -149,7 +149,7 @@ export default function UserPlantDetailClient({
   }
 
   const backChip = user && (
-    <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+    <Button variant="soft" size="chip" onClick={() => router.back()} className="mt-2 gap-1.5">
       <ArrowLeft />
       {t('back')}
     </Button>
@@ -157,7 +157,7 @@ export default function UserPlantDetailClient({
 
   if (plantHidden) {
     return (
-      <div className="mx-auto max-w-4xl space-y-8">
+      <div className="mx-auto max-w-4xl space-y-4">
         {backChip}
         <div className={softEmptyPanelClass}>
           <EyeOff className={softEmptyIconClass} strokeWidth={1.5} />
@@ -183,7 +183,8 @@ export default function UserPlantDetailClient({
 
   return (
     <div className="mx-auto max-w-4xl space-y-12 pb-4">
-      {backChip}
+      {/* Equal 16px gap above and below the back button */}
+      {backChip && <div className="-mb-8">{backChip}</div>}
 
       {/* Plant: photo + name + details */}
       <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
