@@ -984,40 +984,43 @@
   "FeedPage": {
     "header": {
       "title": "Feed",
-      "description": "New plants and history entries"
+      "description": "What’s new with other growers"
     },
     "tabs": {
-      "global": "Global",
+      "global": "Everyone",
       "following": "Following",
       "saved": "Saved"
     },
     "loading": "Loading...",
-    "endOfFeed": "You've reached the end of the feed",
+    "endOfFeed": "You’re all caught up",
     "emptyFollowing": {
-      "title": "Nothing here yet.",
-      "description": "Follow users to see their updates",
-      "linkText": "Follow users"
+      "title": "It’s quiet here",
+      "description": "Follow other growers and their new plants and entries will show up here",
+      "linkText": "Find growers"
     },
     "emptyGlobal": {
-      "title": "Feed is empty"
+      "title": "The feed is empty for now"
     },
     "emptySaved": {
-      "title": "No saved posts yet"
+      "title": "Nothing saved yet",
+      "description": "Tap the bookmark on a post to come back to it later"
     },
     "filters": {
       "title": "Filters",
       "allGenus": "All genera",
       "allVariety": "All varieties",
-      "genusPlaceholder": "Search genus...",
-      "varietyPlaceholder": "Search variety...",
+      "genusPlaceholder": "Search genus",
+      "varietyPlaceholder": "Search variety",
       "emptyText": "Nothing found",
       "loading": "Loading...",
       "clear": "Clear filters"
-    }
+    },
+    "newItems": "{count}+ new",
+    "scrollTop": "Back to top"
   },
   "FeedCard": {
-    "plantAction": "added a plant",
-    "historyAction": "added plant history",
+    "plantAction": "new plant",
+    "historyAction": "history entry",
     "photoAlt": "Photo {number}",
     "timeAgo": {
       "justNow": "just now",
@@ -1029,7 +1032,7 @@
       "years": "{count} years ago"
     },
     "badges": {
-      "new": "New"
+      "new": "new"
     },
     "bookmark": {
       "add": "Save",
@@ -1507,12 +1510,12 @@
   },
   "PlantCardMenu": {
     "menuAlt": "Plant menu",
-    "addToWishlist": "Save to my wishlist",
-    "loading": "Saving...",
-    "success": "Added to wishlist",
-    "error": "Failed to add to wishlist",
-    "confirmTitle": "Plant already in wishlist",
-    "confirmDescription": "You already have a plant with the same variety and genus in your wishlist. Are you sure you want to add another one?",
+    "addToWishlist": "Add to wishlist",
+    "loading": "Adding…",
+    "success": "Added to your wishlist",
+    "error": "Couldn’t add to your wishlist",
+    "confirmTitle": "Already in your wishlist",
+    "confirmDescription": "Your wishlist already has a plant with this genus and variety. Add another one?",
     "confirmCancel": "Cancel",
     "confirmAdd": "Add"
   },

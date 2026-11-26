@@ -12,12 +12,26 @@ import { FeedCard } from '@/components/feed/FeedCard';
 import { useAuthStore } from '@/lib/store/authStore';
 import { useFeed, feedKeys, FeedMode } from '@/lib/hooks/useFeed';
 import { useNewItemsProbe } from '@/lib/hooks/useNewItemsProbe';
-import { Globe, Users, Rss, RefreshCw, Bookmark, ArrowUp, SlidersHorizontal, X } from 'lucide-react';
+import { Globe, Users, Rss, RefreshCw, Bookmark, ArrowUp, SlidersHorizontal, X, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import {
+  softEmptyIconClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
 import { trackEvent } from '@/lib/analytics';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { ComboBox } from '@/components/ui/combobox';
 
 const STORAGE_KEY = (mode: FeedMode) => `feedLastSeen_${mode}`;
+
+// Same segmented-control look as the tabs on /plants
+const tabClass = 'flex h-9 items-center gap-2 rounded-lg px-3.5 text-[15px] transition-colors';
+const tabActiveClass = 'bg-background font-medium text-foreground shadow-sm dark:bg-white/[0.12]';
+const tabIdleClass = 'text-muted-foreground hover:text-foreground';
 
 export default function FeedPage() {
   const t = useTranslations('FeedPage');
@@ -409,33 +423,44 @@ export default function FeedPage() {
     [mode, activeFilters, items, queryClient],
   );
 
+  const tabs: { mode: FeedMode; icon: typeof Globe; label: string }[] = [
+    { mode: 'global', icon: Globe, label: t('tabs.global') },
+    { mode: 'following', icon: Users, label: t('tabs.following') },
+    { mode: 'saved', icon: Bookmark, label: t('tabs.saved') },
+  ];
+  const isEmpty = !activeQuery.isLoading && !activeQuery.isFetchingNextPage && !activeQuery.hasNextPage && items.length === 0;
+
   return (
     <>
-      {/* "New items" button or "Scroll to top" button */}
+      {/* Floating pill: "N new" when the probe found fresh posts, otherwise "back to top" while scrolling up */}
       {probe.newCount > 0 ? (
         <button
           onClick={handleNewItems}
-          aria-label="Load new items"
-          className="fixed bottom-[95px] left-1/2 -translate-x-1/2 sm:left-4 sm:translate-x-0 sm:bottom-8 z-50 group px-4 py-2 sm:pl-3 sm:pr-4 sm:h-10 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center gap-2 transition-all duration-300 hover:bg-primary/90 hover:scale-105 active:scale-95 animate-in slide-in-from-bottom-2"
+          aria-label={t('newItems', { count: probe.newCount })}
+          className={cn(
+            buttonVariants({ variant: 'flat', size: 'field' }),
+            'fixed bottom-[95px] left-1/2 z-50 -translate-x-1/2 gap-1.5 rounded-full pl-3.5 pr-4 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.35)] animate-in slide-in-from-bottom-2 sm:bottom-8 sm:left-4 sm:translate-x-0',
+          )}
         >
-          <ArrowUp className="w-4 h-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
-          <span className="text-sm font-medium">Новое ({probe.newCount}+)</span>
+          <ArrowUp />
+          {t('newItems', { count: probe.newCount })}
         </button>
       ) : (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Scroll to top"
-          className={`fixed bottom-[95px] left-1/2 -translate-x-1/2 sm:left-4 sm:translate-x-0 sm:bottom-8 z-50 group w-10 h-10 sm:w-auto sm:h-10 sm:pl-3 sm:pr-4 rounded-full bg-primary/50 backdrop-blur-sm text-primary-foreground shadow-md flex items-center justify-center sm:gap-2 transition-all duration-300 hover:bg-primary/70 hover:scale-105 active:scale-95 ${
-            showScrollTop ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
-          }`}
+          aria-label={t('scrollTop')}
+          className={cn(
+            'fixed bottom-[95px] left-1/2 z-50 flex h-10 -translate-x-1/2 items-center justify-center gap-1.5 rounded-full bg-background px-3 text-[15px] text-foreground/80 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.3)] ring-1 ring-border/70 transition-all duration-300 hover:text-foreground sm:bottom-8 sm:left-4 sm:translate-x-0 sm:pl-3 sm:pr-4 dark:bg-neutral-800 dark:ring-white/10',
+            showScrollTop ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
+          )}
         >
-          <ArrowUp className="w-4 h-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
-          <span className="hidden sm:inline text-sm font-medium">Поднять</span>
+          <ArrowUp className="h-4 w-4" />
+          <span className="hidden sm:inline">{t('scrollTop')}</span>
         </button>
       )}
 
       <div
-        className="max-w-lg mx-auto"
+        className="mx-auto max-w-xl"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -449,7 +474,7 @@ export default function FeedPage() {
           }}
         >
           <RefreshCw
-            className={`w-6 h-6 text-primary ${isRefreshing ? 'animate-spin' : ''}`}
+            className={cn('h-5 w-5 text-muted-foreground', isRefreshing && 'animate-spin')}
             style={{
               transform: !isRefreshing ? `rotate(${(pullY / PULL_THRESHOLD) * 360}deg)` : undefined,
               transition: isPulling ? 'none' : 'transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
@@ -459,131 +484,90 @@ export default function FeedPage() {
         </div>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20">
-            <Rss className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">{t('header.title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('header.description')}</p>
-          </div>
-        </div>
+        <h1 className="mb-5 font-serif text-3xl font-normal tracking-tight">{t('header.title')}</h1>
 
-        {/* Mode tabs + filter button */}
-        <div className="flex items-center gap-2 mb-2">
-          <div className="flex gap-1 p-1 bg-muted rounded-xl w-fit animate-in fade-in duration-300">
-            <button
-              onClick={() => {
-                setMode('global');
-                trackEvent('feed_tab_switched', { tab: 'global' });
-              }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                mode === 'global'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Globe className="w-4 h-4 shrink-0" />
-              <span
-                className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${mode === 'global' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}
+        {/* Mode tabs + filter toggle (same 40px segmented control as on /plants) */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex h-10 w-fit gap-0.5 rounded-[10px] bg-muted p-0.5 dark:bg-white/[0.06]">
+            {tabs.map(({ mode: tabMode, icon: Icon, label }) => (
+              <button
+                key={tabMode}
+                onClick={() => {
+                  setMode(tabMode);
+                  trackEvent('feed_tab_switched', { tab: tabMode });
+                }}
+                className={cn(tabClass, mode === tabMode ? tabActiveClass : tabIdleClass)}
               >
-                {t('tabs.global')}
-              </span>
-            </button>
-            <button
-              onClick={() => {
-                setMode('following');
-                trackEvent('feed_tab_switched', { tab: 'following' });
-              }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                mode === 'following'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Users className="w-4 h-4 shrink-0" />
-              <span
-                className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${mode === 'following' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}
-              >
-                {t('tabs.following')}
-              </span>
-            </button>
-            <button
-              onClick={() => {
-                setMode('saved');
-                trackEvent('feed_tab_switched', { tab: 'saved' });
-              }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                mode === 'saved'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Bookmark className="w-4 h-4 shrink-0" />
-              <span
-                className={`overflow-hidden transition-all duration-300 ease-in-out whitespace-nowrap sm:max-w-none sm:opacity-100 ${mode === 'saved' ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0'}`}
-              >
-                {t('tabs.saved')}
-              </span>
-            </button>
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span
+                  className={cn(
+                    'overflow-hidden whitespace-nowrap transition-all duration-300 ease-in-out sm:max-w-none sm:opacity-100',
+                    mode === tabMode ? 'max-w-28 opacity-100' : 'max-w-0 opacity-0',
+                  )}
+                >
+                  {label}
+                </span>
+              </button>
+            ))}
           </div>
-          <Button
-            variant={hasActiveFilters ? 'default' : 'outline'}
+          <button
+            type="button"
             onClick={() => setShowFilters((v) => !v)}
-            className="relative shrink-0 h-11 w-11 p-0 rounded-xl"
             title={t('filters.title')}
-          >
-            <SlidersHorizontal className="w-4 h-4" />
-            {hasActiveFilters && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-primary border-2 border-background" />
+            aria-label={t('filters.title')}
+            aria-expanded={showFilters}
+            className={cn(
+              'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors',
+              hasActiveFilters
+                ? 'bg-primary/15 text-primary hover:bg-primary/20'
+                : showFilters
+                ? 'bg-accent text-foreground dark:bg-white/10'
+                : 'bg-muted text-foreground/80 hover:bg-accent hover:text-foreground dark:bg-white/[0.06] dark:hover:bg-white/10',
             )}
-          </Button>
+          >
+            <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
+            {hasActiveFilters && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+            )}
+          </button>
         </div>
 
         {/* Filter panel */}
         {showFilters && (
-          <div className="flex flex-col gap-2 animate-in fade-in slide-in-from-top-1 duration-200 mb-2">
-            <div className="w-full sm:flex-1">
-              <ComboBox
-                options={genusOptions}
-                value={genusFilter}
-                onValueChange={handleGenusChange}
-                placeholder={generaLoading ? t('filters.loading') : t('filters.allGenus')}
-                searchPlaceholder={t('filters.genusPlaceholder')}
-                emptyText={t('filters.emptyText')}
-                onSearchChange={setGenusSearch}
-                className="h-11 rounded-xl border-2 text-base font-normal"
-              />
-            </div>
+          <div className="mt-2 grid grid-cols-1 gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
+            <ComboBox
+              options={genusOptions}
+              value={genusFilter}
+              onValueChange={handleGenusChange}
+              placeholder={generaLoading ? t('filters.loading') : t('filters.allGenus')}
+              searchPlaceholder={t('filters.genusPlaceholder')}
+              emptyText={t('filters.emptyText')}
+              onSearchChange={setGenusSearch}
+              className={comboboxSoftTriggerClass}
+            />
             {genusFilter && varieties.length > 0 && (
-              <div className="w-full sm:flex-1">
-                <ComboBox
-                  options={varietyOptions}
-                  value={varietyFilter}
-                  onValueChange={handleVarietyChange}
-                  placeholder={t('filters.allVariety')}
-                  searchPlaceholder={t('filters.varietyPlaceholder')}
-                  emptyText={t('filters.emptyText')}
-                  onSearchChange={setVarietySearch}
-                  className="h-11 rounded-xl border-2 text-base font-normal"
-                />
-              </div>
+              <ComboBox
+                options={varietyOptions}
+                value={varietyFilter}
+                onValueChange={handleVarietyChange}
+                placeholder={t('filters.allVariety')}
+                searchPlaceholder={t('filters.varietyPlaceholder')}
+                emptyText={t('filters.emptyText')}
+                onSearchChange={setVarietySearch}
+                className={comboboxSoftTriggerClass}
+              />
             )}
             {hasActiveFilters && (
-              <Button
-                variant="outline"
-                onClick={clearFilters}
-                className="w-full h-11 gap-2 rounded-xl"
-              >
-                <X className="w-4 h-4" />
+              <Button variant="soft" size="field" onClick={clearFilters} className="gap-2">
+                <X className="h-4 w-4" />
                 {t('filters.clear')}
               </Button>
             )}
           </div>
         )}
 
-        {/* Feed */}
-        <div className="space-y-4">
+        {/* Feed: one card per post */}
+        <div className="mt-4 space-y-4">
           {items.map((item) => (
             <FeedCard
               key={`${item.type}_${item._id}`}
@@ -595,46 +579,43 @@ export default function FeedPage() {
           ))}
         </div>
 
-        {/* Loader sentinel */}
-        <div ref={loaderRef} className="py-10 text-center text-sm text-muted-foreground">
-          {activeQuery.isFetchingNextPage && (
-            <div className="flex items-center justify-center gap-2">
-              <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              <span>{t('loading')}</span>
-            </div>
+        {/* Empty states */}
+        {isEmpty && (
+          <div className={cn(softEmptyPanelClass, 'mt-4')}>
+            {mode === 'following' ? (
+              <>
+                <Users className={softEmptyIconClass} strokeWidth={1.5} />
+                <h3 className={softEmptyTitleClass}>{t('emptyFollowing.title')}</h3>
+                <p className={softEmptyTextClass}>{t('emptyFollowing.description')}</p>
+                <Button variant="soft" size="field" asChild className={softEmptyPanelButtonClass}>
+                  <Link href="/users">
+                    <Users className="h-4 w-4" />
+                    {t('emptyFollowing.linkText')}
+                  </Link>
+                </Button>
+              </>
+            ) : mode === 'saved' ? (
+              <>
+                <Bookmark className={softEmptyIconClass} strokeWidth={1.5} />
+                <h3 className={softEmptyTitleClass}>{t('emptySaved.title')}</h3>
+                <p className={softEmptyTextClass}>{t('emptySaved.description')}</p>
+              </>
+            ) : (
+              <>
+                <Rss className={softEmptyIconClass} strokeWidth={1.5} />
+                <h3 className={softEmptyTitleClass}>{t('emptyGlobal.title')}</h3>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Loader sentinel (infinite scroll) */}
+        <div ref={loaderRef} className="py-10 text-center text-[13px] text-muted-foreground">
+          {(activeQuery.isFetchingNextPage || (activeQuery.isLoading && items.length === 0)) && (
+            <Loader2 className="mx-auto h-5 w-5 animate-spin" />
           )}
           {!activeQuery.isFetchingNextPage && !activeQuery.hasNextPage && items.length > 0 && (
-            <p className="text-muted-foreground/60">{t('endOfFeed')}</p>
-          )}
-          {activeQuery.isLoading && items.length === 0 && (
-            <div className="flex items-center justify-center gap-2 py-8">
-              <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-              <span>{t('loading')}</span>
-            </div>
-          )}
-          {!activeQuery.isFetchingNextPage && !activeQuery.hasNextPage && items.length === 0 && mode === 'following' && (
-            <div className="text-center space-y-2 py-8">
-              <Users className="w-10 h-10 text-muted-foreground/30 mx-auto" />
-              <p className="text-muted-foreground">{t('emptyFollowing.title')}</p>
-              <p className="text-sm text-muted-foreground/70">
-                <Link href="/users" className="text-primary hover:underline">
-                  {t('emptyFollowing.linkText')}
-                </Link>{' '}
-                {t('emptyFollowing.description')}
-              </p>
-            </div>
-          )}
-          {!activeQuery.isFetchingNextPage && !activeQuery.hasNextPage && items.length === 0 && mode === 'global' && (
-            <div className="text-center py-8">
-              <Rss className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
-              <p className="text-muted-foreground">{t('emptyGlobal.title')}</p>
-            </div>
-          )}
-          {!activeQuery.isFetchingNextPage && !activeQuery.hasNextPage && items.length === 0 && mode === 'saved' && (
-            <div className="text-center py-8">
-              <Bookmark className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
-              <p className="text-muted-foreground">{t('emptySaved.title')}</p>
-            </div>
+            <p>{t('endOfFeed')}</p>
           )}
         </div>
       </div>

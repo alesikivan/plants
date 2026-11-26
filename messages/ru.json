@@ -984,43 +984,46 @@
   "FeedPage": {
     "header": {
       "title": "Лента",
-      "description": "Новые растения и записи"
+      "description": "Что нового у цветоводов"
     },
     "tabs": {
-      "global": "Глобальная",
+      "global": "Все",
       "following": "Подписки",
       "saved": "Сохранённые"
     },
     "loading": "Загрузка...",
-    "endOfFeed": "Вы дошли до конца ленты",
+    "endOfFeed": "Вы всё посмотрели",
     "emptyFollowing": {
-      "title": "Здесь пока ничего нет.",
-      "description": "Подпишитесь на пользователей чтобы видеть их обновления",
-      "linkText": "Подпишитесь на пользователей"
+      "title": "Здесь пока тихо",
+      "description": "Подпишитесь на цветоводов, и их новые растения и записи появятся здесь",
+      "linkText": "Найти цветоводов"
     },
     "emptyGlobal": {
-      "title": "Лента пуста"
+      "title": "В ленте пока пусто"
     },
     "badges": {
       "new": "Новое"
     },
     "emptySaved": {
-      "title": "Нет сохранённых записей"
+      "title": "Сохранённого пока нет",
+      "description": "Нажимайте на закладку у поста, чтобы вернуться к нему позже"
     },
     "filters": {
       "title": "Фильтры",
       "allGenus": "Все роды",
       "allVariety": "Все сорта",
-      "genusPlaceholder": "Поиск рода...",
-      "varietyPlaceholder": "Поиск сорта...",
+      "genusPlaceholder": "Найти род",
+      "varietyPlaceholder": "Найти сорт",
       "emptyText": "Ничего не найдено",
       "loading": "Загрузка...",
       "clear": "Сбросить фильтры"
-    }
+    },
+    "newItems": "{count}+ новых",
+    "scrollTop": "Наверх"
   },
   "FeedCard": {
-    "plantAction": "добавил(а) растение",
-    "historyAction": "добавил(а) историю растения",
+    "plantAction": "новое растение",
+    "historyAction": "запись в истории",
     "photoAlt": "Фото {number}",
     "timeAgo": {
       "justNow": "только что",
@@ -1032,7 +1035,7 @@
       "years": "{count} г."
     },
     "badges": {
-      "new": "Новое"
+      "new": "новое"
     },
     "bookmark": {
       "add": "Сохранить",
@@ -1510,12 +1513,12 @@
   },
   "PlantCardMenu": {
     "menuAlt": "Меню растения",
-    "addToWishlist": "Сохранить в мой wishlist",
-    "loading": "Сохранение...",
-    "success": "Добавлено в wishlist",
-    "error": "Не удалось добавить в wishlist",
-    "confirmTitle": "Растение уже в список желаний",
-    "confirmDescription": "У вас уже есть в wishlist растение с таким же сортом и родом. Вы уверены, что хотите добавить еще одно?",
+    "addToWishlist": "Добавить в список желаний",
+    "loading": "Добавляем…",
+    "success": "Добавлено в список желаний",
+    "error": "Не получилось добавить в список желаний",
+    "confirmTitle": "Уже есть в списке желаний",
+    "confirmDescription": "В вашем списке уже есть растение с таким родом и сортом. Добавить ещё одно?",
     "confirmCancel": "Отмена",
     "confirmAdd": "Добавить"
   },
