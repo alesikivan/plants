@@ -106,7 +106,7 @@
     "fields": {
       "name": {
         "label": "Name",
-        "placeholder": "Choose a name"
+        "placeholder": "Name"
       },
       "email": {
         "label": "Email",
@@ -114,11 +114,11 @@
       },
       "password": {
         "label": "Password",
-        "placeholder": "Create a password"
+        "placeholder": "Password"
       },
       "confirmPassword": {
         "label": "Confirm password",
-        "placeholder": "Repeat password"
+        "placeholder": "Confirm password"
       }
     },
     "submit": {

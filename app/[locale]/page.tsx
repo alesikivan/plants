@@ -16,7 +16,7 @@ const communityIcons = [Globe, Users, Link2, EyeOff];
 type TextItem = { title: string; description: string };
 
 // Serif display heading shared by all sections (redesign, Claude-like)
-const sectionTitleClass = 'font-serif text-3xl sm:text-4xl font-normal leading-tight tracking-tight';
+const sectionTitleClass = 'font-serif text-[26px] sm:text-3xl lg:text-4xl font-normal leading-tight tracking-tight';
 
 // Hoverable list item: soft panel appears, icon lifts and turns brand green
 const hoverItemClass = 'group -mx-4 rounded-2xl px-4 py-4 transition-colors duration-200';
@@ -65,7 +65,7 @@ export default async function HomePage({
         <div className="mx-auto grid max-w-5xl items-center gap-14 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-7 text-center lg:text-left">
             <div className={heroInClass}>
-              <h1 className="font-serif text-[40px] font-normal leading-[1.08] tracking-tight sm:text-[52px] lg:text-[56px]">
+              <h1 className="font-serif text-[32px] font-normal leading-[1.1] tracking-tight sm:text-[44px] lg:text-[52px]">
                 <span className="sr-only">{t('hero.title')}</span>
                 <span aria-hidden="true">
                   {t('hero.titlePrefix')}

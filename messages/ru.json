@@ -106,7 +106,7 @@
     "fields": {
       "name": {
         "label": "Имя",
-        "placeholder": "Придумайте имя"
+        "placeholder": "Имя"
       },
       "email": {
         "label": "Email",
@@ -114,7 +114,7 @@
       },
       "password": {
         "label": "Пароль",
-        "placeholder": "Придумайте пароль"
+        "placeholder": "Пароль"
       },
       "confirmPassword": {
         "label": "Подтвердите пароль",
