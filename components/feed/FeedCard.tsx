@@ -98,6 +98,11 @@ function PostHeader({
 
   return (
     <div className="flex items-center gap-3 px-4 pt-4">
+      {isNew && (
+        <span className="absolute right-0 top-0 z-10 rounded-bl-xl bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+          {t('badges.new')}
+        </span>
+      )}
       <Link href={`/profile/${item.user._id}`} onClick={(e) => e.stopPropagation()} className="shrink-0 transition-opacity hover:opacity-80">
         <ProfileAvatar src={avatarUrl} name={item.user.name} size={40} />
       </Link>
@@ -115,12 +120,6 @@ function PostHeader({
           <time dateTime={item.createdAt} title={fullDate} className="shrink-0">
             {formatTimeAgo(item.createdAt, t)}
           </time>
-          {isNew && (
-            <span className="ml-1 inline-flex shrink-0 items-center gap-1 text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              {t('badges.new')}
-            </span>
-          )}
         </p>
       </div>
       {actions && <div className="-mr-1.5 flex shrink-0 items-center">{actions}</div>}
