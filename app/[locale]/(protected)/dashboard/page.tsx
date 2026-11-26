@@ -184,7 +184,7 @@ export default function DashboardPage() {
   const isBusy = isLoading || isFiltering;
 
   return (
-    <div className="mx-auto space-y-8 pt-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="mx-auto space-y-8 pt-6">
       {/* Quick Actions */}
       {/* <div className="animate-in fade-in slide-in-from-top-2 duration-500">
         <h2 className="text-2xl font-bold mb-4">{t('quickActions')}</h2>
@@ -205,7 +205,7 @@ export default function DashboardPage() {
       </div> */}
 
       {/* Wishlist Section */}
-      <div className="animate-in fade-in slide-in-from-bottom-2 duration-700">
+      <div>
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 className="font-serif text-3xl font-normal tracking-tight">{t('wishlist')}</h2>
           {isReorderMode ? (

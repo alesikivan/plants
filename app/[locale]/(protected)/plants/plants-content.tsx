@@ -355,7 +355,7 @@ export function PlantsPageContent() {
   const canShowSavedAdvancedFilters = savedGenera.length > 1;
 
   return (
-    <div className="space-y-5 pt-6 animate-in fade-in slide-in-from-bottom-2 duration-700">
+    <div className="space-y-5 pt-6">
       {/* Header */}
       {/* Title and actions share one row on every screen size */}
       <div className="flex items-start justify-between gap-3 sm:items-end">
