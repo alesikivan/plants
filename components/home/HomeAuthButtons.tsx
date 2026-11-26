@@ -35,9 +35,14 @@ export function HomeAuthButtons({ variant }: { variant: Variant }) {
     );
   }
 
+  // `final` sits on the green CTA panel: white primary button, translucent secondary
+  const onBrand = variant === 'final';
+  const primaryClass = onBrand ? 'group bg-background text-foreground hover:bg-background/90' : 'group';
+  const secondaryClass = onBrand ? 'bg-white/15 text-primary-foreground hover:bg-white/25 hover:text-primary-foreground dark:bg-white/15' : undefined;
+
   if (user) {
     return (
-      <Button asChild variant="flat" size="field-lg" className="group">
+      <Button asChild variant="flat" size="field-lg" className={primaryClass}>
         <Link href="/feed">
           {t('openDashboard')}
           {nudgeArrow}
@@ -48,13 +53,13 @@ export function HomeAuthButtons({ variant }: { variant: Variant }) {
 
   return (
     <>
-      <Button asChild variant="flat" size="field-lg" className="group">
+      <Button asChild variant="flat" size="field-lg" className={primaryClass}>
         <Link href="/register">
           {variant === 'hero' ? t('startFree') : t('createAccount')}
           {nudgeArrow}
         </Link>
       </Button>
-      <Button asChild variant="soft" size="field-lg">
+      <Button asChild variant="soft" size="field-lg" className={secondaryClass}>
         <Link href="/login">{variant === 'hero' ? t('alreadyHaveAccount') : t('login')}</Link>
       </Button>
     </>

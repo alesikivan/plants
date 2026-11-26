@@ -1,108 +1,164 @@
 {
   "HomePage": {
-    "hero": {
-      "title": "A diary for your plants",
-      "titlePrefix": "A diary for your",
-      "titleWords": [
-        "monsteras",
-        "ficuses",
-        "cacti",
-        "orchids",
-        "plants"
-      ],
-      "description": "Keep track of how each plant grows — repotting, blooms, new leaves. A year from now you'll love scrolling back.",
-      "imageAlt": "PlantSheep feed on a phone",
-      "image": "/images/en/feed.png"
-    },
-    "features": {
-      "title": "Everything your collection needs",
+    "badge": "Plant collection tracker",
+    "description": "Keep a digital journal of your plant collection. Track history, organize shelves and share with the community in one place.",
+    "stats": {
       "items": [
         {
-          "title": "Your collection",
-          "description": "A card for every plant: photo, name, where it lives and when it arrived."
+          "emoji": "🌿",
+          "text": "Unlimited plants"
+        },
+        {
+          "emoji": "📸",
+          "text": "Photos for every entry"
+        },
+        {
+          "emoji": "🔒",
+          "text": "Flexible privacy"
+        }
+      ]
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "Everything your collection needs",
+      "description": "Tools for plant collectors, from the first potting to a public profile.",
+      "items": [
+        {
+          "title": "Plant collection",
+          "description": "Build a personal library with descriptions, photos and notes for every plant."
         },
         {
           "title": "Growth history",
-          "description": "Repotting, feeding, first bloom — every entry with a date and photos."
+          "description": "Log repotting, blooming, pest treatment and more in a single timeline."
         },
         {
-          "title": "Shelves",
-          "description": "Windowsill, balcony, plant stand — organise plants the way they sit at home."
+          "title": "Shelves and zones",
+          "description": "Organize plants by spaces like balconies, windowsills or greenhouses."
         },
         {
-          "title": "Names, sorted",
-          "description": "Pick the genus and variety from a ready-made list — no googling how to spell it."
+          "title": "Species database",
+          "description": "Link plants to genus and variety records and find the right names quickly."
         },
         {
-          "title": "Photos for every entry",
-          "description": "Attach several shots and watch your plant change over time."
+          "title": "Photo album",
+          "description": "Upload multiple photos to each history entry and watch your plants change."
         },
         {
-          "title": "Privacy your way",
-          "description": "You decide what others see: plants, shelves or history."
+          "title": "Public profile",
+          "description": "Share your collection with the community or keep it private with full control."
         }
       ]
     },
     "steps": {
-      "title": "Getting started takes a couple of minutes",
+      "eyebrow": "How it works",
+      "title": "Easy to start",
       "items": [
         {
+          "number": "01",
           "title": "Add a plant",
-          "description": "Snap a photo, pick the genus and variety, note where it lives."
+          "description": "Specify genus, variety, upload photos and describe where the plant lives."
         },
         {
-          "title": "Write down what happens",
-          "description": "Watered, repotted, it bloomed — a few words and a photo."
+          "number": "02",
+          "title": "Keep history",
+          "description": "Record care, observations and events with dates and photos."
         },
         {
-          "title": "Look back",
-          "description": "A plant's whole life in one timeline — see how far it's come."
+          "number": "03",
+          "title": "Watch it grow",
+          "description": "See the full life story of each plant and share it with others."
         }
       ]
     },
     "community": {
-      "title": "Not just for you",
-      "description": "PlantSheep has a community of fellow plant lovers. Browse for ideas — or just keep a diary for yourself.",
+      "eyebrow": "Community",
+      "title": "Inspire other collectors",
+      "description": "Create a public profile and open your collection to the community. Share rare plants, show your shelves and document their progress.",
       "items": [
+        "A public page with your plants and shelves",
+        "Separate visibility controls for each section",
+        "A profile link you can share anywhere"
+      ]
+    },
+    "trustStats": [
+      {
+        "value": "∞",
+        "label": "Plants per account"
+      },
+      {
+        "value": "100%",
+        "label": "Full history coverage"
+      },
+      {
+        "value": "2000+",
+        "label": "Genera and varieties"
+      },
+      {
+        "value": "Photos",
+        "label": "Attached to every entry"
+      }
+    ],
+    "feed": {
+      "eyebrow": "Community feed",
+      "title": "See what other collectors are growing",
+      "description": "A live stream of new plants and care entries from the community. Switch between everyone's updates or just the people you follow.",
+      "tabGlobal": "Global",
+      "tabGlobalDesc": "All public updates from collectors across the whole community",
+      "tabFollowing": "Following",
+      "tabFollowingDesc": "Only from people you follow — no noise, just updates you care about",
+      "badgePlant": "New plant",
+      "badgeHistory": "Care entry",
+      "signInHint": "Sign in to see the live feed",
+      "feedImage": "/images/en/feed.jpg",
+      "mockItems": [
         {
-          "title": "Community feed",
-          "description": "New plants and entries from everyone with a public profile."
+          "type": "plant",
+          "user": "maria_plants",
+          "text": "Added Monstera deliciosa to collection",
+          "time": "2 min ago"
         },
         {
-          "title": "Following",
-          "description": "Only the collections you actually want to follow."
+          "type": "history",
+          "user": "green_corner",
+          "text": "Repotted Ficus lyrata — new soil, bigger pot",
+          "time": "15 min ago"
         },
         {
-          "title": "Public profile",
-          "description": "A link to your collection that's easy to share."
+          "type": "plant",
+          "user": "cactus_fan",
+          "text": "Added Cereus peruvianus to collection",
+          "time": "1 h ago"
         },
         {
-          "title": "Or keep it private",
-          "description": "Close your profile and the diary stays yours alone."
+          "type": "history",
+          "user": "leaflover",
+          "text": "First bloom on Anthurium andraeanum!",
+          "time": "3 h ago"
         }
       ]
     },
     "cta": {
-      "title": "Start your plant diary today",
-      "description": "It's free. You can add your first plant right from your phone."
+      "title": "Start documenting your collection today",
+      "description": "Free. No limits. Your plants deserve attention and care."
     },
     "footer": {
-      "tagline": "A diary for your plant collection",
       "login": "Log in",
-      "register": "Sign up"
-    }
+      "register": "Register"
+    },
+    "heroImage": "/images/en/feed.png",
+    "heroImageAlt": "PlantSheep feed on a phone"
   },
   "HomeAuthButtons": {
-    "openDashboard": "Open PlantSheep",
+    "openDashboard": "Open dashboard",
     "login": "Log in",
-    "headerStartFree": "Get started",
-    "startFree": "Start your collection",
+    "headerStartFree": "Start now",
+    "startFree": "Start now",
     "alreadyHaveAccount": "I already have an account",
-    "createAccount": "Start your collection"
+    "createAccount": "Create account"
   },
   "RegisterPage": {
     "title": "Let's start your collection",
-    "description": "A couple of details and you can add your first plant",
+    "description": "Create an account to keep your plant collection",
     "fields": {
       "name": {
         "label": "Name",
