@@ -2,10 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Calendar, Plus, MessageSquare } from 'lucide-react';
-import { PlantHistory, plantHistoryApi, getPlantHistoryPhotoUrl } from '@/lib/api';
+import { Loader2, NotebookPen, Plus } from 'lucide-react';
+import {
+  softEmptyIconClass,
+  softEmptyPanelButtonClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+} from '@/components/ui/soft-styles';
+import { PlantHistory, plantHistoryApi } from '@/lib/api';
 import { toast } from 'sonner';
 import { AddHistoryModal } from './AddHistoryModal';
 import { PlantHistoryItem } from './PlantHistoryItem';
@@ -67,64 +73,59 @@ export function PlantHistoryTimeline({
 
   if (isLoading) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="text-center text-muted-foreground">{t('loading')}</div>
-        </CardContent>
-      </Card>
+      <div className="flex justify-center py-10">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <Card className="fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: '500ms' }}>
-        <CardHeader className="pb-3">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle className="text-lg">{t('title')}</CardTitle>
-              <CardDescription className="mt-1">
-                {history.length > 0
-                  ? t('total', { count: history.length })
-                  : t('empty')}
-              </CardDescription>
-            </div>
-            {!isPublic && (
-              <Button
-                onClick={() => setIsAddModalOpen(true)}
-                className="gap-2 transition-all active:scale-95 w-full sm:w-auto"
-                size="sm"
-              >
-                <Plus className="w-4 h-4" />
+    <section className="space-y-5">
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="font-serif text-2xl font-normal tracking-tight">{t('title')}</h2>
+          {history.length > 0 && (
+            <p className="mt-1 text-[15px] text-muted-foreground">{t('total', { count: history.length })}</p>
+          )}
+        </div>
+        {!isPublic && history.length > 0 && (
+          <Button variant="flat" size="field" onClick={() => setIsAddModalOpen(true)} className="shrink-0 gap-1.5">
+            <Plus />
+            <span className="hidden sm:inline">{t('addButton')}</span>
+            <span className="sm:hidden">{t('addButtonShort')}</span>
+          </Button>
+        )}
+      </div>
+
+      {history.length === 0 ? (
+        <div className={softEmptyPanelClass}>
+          <NotebookPen className={softEmptyIconClass} strokeWidth={1.5} />
+          <h3 className={softEmptyTitleClass}>{t('empty')}</h3>
+          {!isPublic && (
+            <>
+              <p className={softEmptyTextClass}>{t('emptyMessage')}</p>
+              <Button variant="soft" size="field" onClick={() => setIsAddModalOpen(true)} className={softEmptyPanelButtonClass}>
+                <Plus className="h-4 w-4" />
                 {t('addButton')}
               </Button>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="pt-2">
-          {history.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                <MessageSquare className="w-8 h-8 text-primary/50" />
-              </div>
-              <p className="text-sm">{t('emptyMessage')}</p>
-            </div>
-          ) : (
-            <div className="relative">
-              {history.map((item, index) => (
-                <PlantHistoryItem
-                  key={item._id}
-                  historyItem={item}
-                  plantId={plantId}
-                  onEditSuccess={handleEditSuccess}
-                  onDelete={() => handleDelete(item._id)}
-                  isLast={index === history.length - 1}
-                  isPublic={isPublic}
-                />
-              ))}
-            </div>
+            </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      ) : (
+        <div>
+          {history.map((item, index) => (
+            <PlantHistoryItem
+              key={item._id}
+              historyItem={item}
+              plantId={plantId}
+              onEditSuccess={handleEditSuccess}
+              onDelete={() => handleDelete(item._id)}
+              isLast={index === history.length - 1}
+              isPublic={isPublic}
+            />
+          ))}
+        </div>
+      )}
 
       {!isPublic && (
         <AddHistoryModal
@@ -134,6 +135,6 @@ export function PlantHistoryTimeline({
           plantId={plantId}
         />
       )}
-    </div>
+    </section>
   );
 }

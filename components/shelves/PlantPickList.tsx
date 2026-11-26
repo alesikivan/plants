@@ -45,7 +45,7 @@ export function PlantPickList({
         />
       </div>
 
-      <div className={cn('overflow-y-auto rounded-xl bg-muted/60 p-1.5 dark:bg-white/[0.04]', maxHeightClass)}>
+      <div className={cn('overflow-y-auto rounded-xl bg-surface p-1.5', maxHeightClass)}>
         {plants.length === 0 ? (
           <p className="px-3 py-6 text-center text-sm text-muted-foreground">{notFoundText}</p>
         ) : (

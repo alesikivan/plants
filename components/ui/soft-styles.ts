@@ -28,13 +28,13 @@ export const softAlertCancelExtraClass = 'border-0';
 
 // Grouped settings list (rows separated by hairlines) and its checkbox
 export const softGroupClass =
-  'divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]';
+  'divide-y divide-border/70 overflow-hidden rounded-xl bg-surface dark:divide-white/10';
 export const softCheckboxClass =
   'mt-0.5 h-[18px] w-[18px] rounded-[5px] border-foreground/25 data-[state=checked]:border-primary [&_svg]:h-3.5 [&_svg]:w-3.5';
 
 // Empty / "nothing found" states: calm gray panel with a serif title
 export const softEmptyPanelClass =
-  'flex flex-col items-center rounded-2xl bg-muted/60 px-6 py-14 text-center dark:bg-white/[0.04]';
+  'flex flex-col items-center rounded-2xl bg-surface px-6 py-14 text-center';
 export const softEmptyIconClass = 'mb-4 h-7 w-7 text-muted-foreground/70';
 export const softEmptyTitleClass = 'font-serif text-xl font-normal';
 export const softEmptyTextClass = 'mt-1.5 max-w-sm text-[15px] leading-relaxed text-muted-foreground';

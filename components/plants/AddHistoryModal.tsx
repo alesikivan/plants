@@ -9,11 +9,22 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { DatePicker } from '@/components/ui/date-picker';
 import { MultiFileInput } from '@/components/ui/multi-file-input';
-import { Calendar, Send } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { plantHistoryApi, CreatePlantHistoryDto } from '@/lib/api';
 import { toast } from 'sonner';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthStore } from '@/lib/store/authStore';
+import { cn } from '@/lib/utils';
+import { comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import {
+  softCheckboxClass,
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softGroupClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
 
 interface AddHistoryModalProps {
   open: boolean;
@@ -122,44 +133,48 @@ export function AddHistoryModal({
     }
   };
 
+  const canSubmit = !!comment.trim() || photos.length > 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-primary" />
-            {t('title')}
-          </DialogTitle>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-          <div className="grid gap-2">
-            <Label htmlFor="date">{t('dateLabel')}</Label>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid min-w-0 gap-2">
+            <Label htmlFor="date" className={softLabelClass}>{t('dateLabel')}</Label>
             <DatePicker
               date={date}
               onDateChange={setDate}
               placeholder={t('datePlaceholder')}
               disabledMatcher={disableFutureDates}
+              className={cn(comboboxSoftTriggerClass, 'justify-start gap-2 [&_svg]:mr-0 [&_svg]:text-muted-foreground')}
             />
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="comment">{t('commentLabel')}</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="comment" className={softLabelClass}>{t('commentLabel')}</Label>
+              <span className={cn('text-xs tabular-nums', comment.length >= 600 ? 'text-destructive' : 'text-muted-foreground')}>
+                {comment.length}/600
+              </span>
+            </div>
             <Textarea
               id="comment"
+              variant="soft"
               placeholder={t('commentPlaceholder')}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              rows={4}
+              rows={3}
             />
-            <p className={`text-xs text-right ${comment.length >= 600 ? 'text-destructive' : 'text-muted-foreground'}`}>
-              {comment.length}/600{comment.length >= 600 && ` — ${t('commentMaxLength')}`}
-            </p>
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="photos">{t('photosLabel')}</Label>
+            <Label className={softLabelClass}>{t('photosLabel')}</Label>
             <MultiFileInput
+              variant="soft"
               id="photos"
               accept="image/*"
               onFilesChange={handlePhotosChange}
@@ -174,44 +189,33 @@ export function AddHistoryModal({
 
           {/* Публикация в Telegram-сообщество (только если включена автопубликация) */}
           {telegramPublishEnabled && (
-            <div
-              className={`rounded-lg border-2 p-3 transition-all ${
-                publishToTelegram
-                  ? 'border-primary bg-primary/5'
-                  : 'border-dashed border-muted-foreground/30 hover:border-muted-foreground/60'
-              }`}
-            >
-              <label htmlFor="historyPublishToTelegram" className="flex items-center gap-3 cursor-pointer">
+            <div className={softGroupClass}>
+              <label htmlFor="historyPublishToTelegram" className="flex cursor-pointer items-start gap-3 px-4 py-3.5">
                 <Checkbox
                   id="historyPublishToTelegram"
                   checked={publishToTelegram}
                   onCheckedChange={(checked) => setPublishToTelegram(!!checked)}
+                  className={softCheckboxClass}
                 />
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium leading-tight flex items-center gap-1.5">
-                    <Send className="h-3.5 w-3.5 text-primary" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex items-center gap-1.5 text-[15px] leading-snug">
+                    <Send className="h-3.5 w-3.5 text-primary" strokeWidth={1.75} />
                     {t('publishToTelegram')}
                   </span>
-                  <span className="text-xs text-muted-foreground mt-0.5">
-                    {t('publishToTelegramHint')}
-                  </span>
-                </div>
+                  <span className="text-[13px] leading-snug text-muted-foreground">{t('publishToTelegramHint')}</span>
+                </span>
               </label>
             </div>
           )}
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-            >
-              {t('buttons.cancel')}
-            </Button>
+          {/* Closing is via ×, overlay click or Esc — no separate cancel button */}
+          <DialogFooter className={softDialogFooterClass}>
             <Button
               type="submit"
-              disabled={isSubmitting || (!comment.trim() && photos.length === 0)}
+              variant={canSubmit ? 'flat' : 'flat-muted'}
+              size="field"
+              disabled={isSubmitting || !canSubmit}
+              className={cn('w-full', !canSubmit && 'disabled:opacity-100')}
             >
               {isSubmitting ? t('buttons.adding') : t('buttons.add')}
             </Button>

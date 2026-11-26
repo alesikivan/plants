@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { Upload, X, Loader2 } from 'lucide-react';
+import { Upload, X, Loader2, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { ImageCropModal } from '@/components/ui/image-crop-modal';
@@ -19,6 +19,12 @@ interface MultiFileInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEl
   acceptedFormats?: string[];
   maxFiles?: number;
   disableDateDetection?: boolean;
+  /** 'soft' (redesign): square photo tiles + dashed "add" tile */
+  variant?: 'default' | 'soft';
+  /** soft only: tiles rendered before the new previews (e.g. already saved photos) */
+  leadingTiles?: React.ReactNode;
+  /** soft only: label of the "add" tile */
+  addLabel?: string;
 }
 
 interface CropQueueItem {
@@ -28,7 +34,7 @@ interface CropQueueItem {
 }
 
 export const MultiFileInput = React.forwardRef<HTMLInputElement, MultiFileInputProps>(
-  ({ className, onFilesChange, onDateFound, previews = [], onRemove, maxSize, acceptedFormats, maxFiles = 10, disableDateDetection, accept, ...props }, ref) => {
+  ({ className, onFilesChange, onDateFound, previews = [], onRemove, maxSize, acceptedFormats, maxFiles = 10, disableDateDetection, accept, variant = 'default', leadingTiles, addLabel, ...props }, ref) => {
     const t = useTranslations('MultiFileInput');
     const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -158,6 +164,75 @@ export const MultiFileInput = React.forwardRef<HTMLInputElement, MultiFileInputP
 
     const totalInQueue = pendingRef.current.length + cropQueue.length;
     const currentInQueue = pendingRef.current.length + 1;
+
+    const hiddenInput = (
+      <input
+        key={inputKey}
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        accept={accept}
+        multiple
+        onChange={handleChange}
+        {...props}
+      />
+    );
+
+    const cropModal = cropQueue.length > 0 && (
+      <ImageCropModal
+        key={cropQueue[0].dataUrl}
+        open={true}
+        imageSrc={cropQueue[0].dataUrl}
+        onCropComplete={handleCropComplete}
+        onCancel={handleSkip}
+        cancelLabel={t('skipButton')}
+        queueInfo={totalInQueue > 1 ? { current: currentInQueue, total: totalInQueue } : undefined}
+      />
+    );
+
+    // Redesign: a row of square tiles — previews with a small ×, then a dashed "add" tile
+    if (variant === 'soft') {
+      const hint =
+        maxSize && acceptedFormats
+          ? t('helperText', { size: formatFileSize(maxSize), formats: acceptedFormats.join(', '), maxFiles })
+          : undefined;
+      return (
+        <div className={cn('grid grid-cols-3 gap-2', className)}>
+          {hiddenInput}
+          {cropModal}
+          {leadingTiles}
+          {previews.map((preview, index) => (
+            <div key={preview} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+              <img src={preview} alt="" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onRemove?.(index)}
+                aria-label={t('remove')}
+                className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+          {isLoading ? (
+            <div className="flex aspect-square items-center justify-center rounded-xl bg-muted dark:bg-white/[0.06]">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" strokeWidth={1.75} />
+              <span className="sr-only">{t('processing')}</span>
+            </div>
+          ) : previews.length < maxFiles ? (
+            <button
+              type="button"
+              onClick={handleClick}
+              title={hint}
+              className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:bg-muted/60 dark:border-white/15 dark:hover:bg-white/[0.04]"
+            >
+              <ImagePlus className="h-6 w-6" strokeWidth={1.5} />
+              <span className="text-[13px]">{addLabel ?? t('addTile')}</span>
+            </button>
+          ) : null}
+        </div>
+      );
+    }
 
     return (
       <div className="w-full space-y-3">

@@ -74,7 +74,7 @@ export function SocialLinkItem({ link, onUpdate, onDelete, isReadOnly = false }:
         type="button"
         onClick={handleCopy}
         title={link.value}
-        className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-muted/60 px-3.5 text-[14px] transition-colors hover:bg-muted dark:bg-white/[0.05] dark:hover:bg-white/[0.09]"
+        className="inline-flex h-9 max-w-full items-center gap-2 rounded-full bg-surface px-3.5 text-[14px] transition-colors hover:bg-surface-hover"
       >
         {isCopied ? (
           <Check className="h-4 w-4 shrink-0 text-primary" />

@@ -2,10 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Calendar, FileText, Leaf, Trash2, Pencil, Layers, Archive, ArchiveRestore, Copy, Check } from 'lucide-react';
+import { useTranslations, useFormatter } from 'next-intl';
+import Link from 'next/link';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { ArrowLeft, Leaf, Trash2, Pencil, Layers, Archive, ArchiveRestore, Copy, Check, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+  softGroupClass,
+} from '@/components/ui/soft-styles';
 import { plantsApi, Plant, Genus, Variety, Shelf, getPlantPhotoUrl } from '@/lib/api';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
@@ -28,7 +36,7 @@ import {
 
 export default function PlantDetailPage() {
   const t = useTranslations('PlantDetailPage');
-  const locale = useLocale();
+  const format = useFormatter();
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -134,11 +142,8 @@ export default function PlantDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64  fade-in duration-300">
-        <div className="text-center space-y-2">
-          <Leaf className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-          <p className="text-muted-foreground">{t('loading')}</p>
-        </div>
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -149,75 +154,59 @@ export default function PlantDetailPage() {
 
   const genus = typeof plant.genusId === 'object' ? plant.genusId as Genus : null;
   const variety = typeof plant.varietyId === 'object' ? plant.varietyId as Variety : null;
-
-  const plantName = [
-    getDisplayName(genus, language),
-    getDisplayName(variety, language),
-  ].filter(Boolean).join(' - ');
-
+  const genusName = getDisplayName(genus, language);
+  const varietyName = getDisplayName(variety, language);
+  const plantName = [genusName, varietyName].filter(Boolean).join(' - ');
   const photoUrl = getPlantPhotoUrl(plant.photo);
+  const shelves = (plant.shelves || []) as Shelf[];
+  const hasDetails = !!plant.purchaseDate || shelves.length > 0;
+
+  const iconButtonClass =
+    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]';
 
   return (
-    <div className="space-y-6 fade-in slide-in-from-bottom-2 duration-700">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 fade-in slide-in-from-top-2 duration-500 overflow-x-auto">
-        <Button
-          variant="ghost"
-          onClick={() => router.push(backUrl)}
-          className="gap-2 transition-all active:scale-95 flex-shrink-0"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline">{t('buttons.back')}</span>
+    <div className="mx-auto max-w-4xl space-y-12 pb-4">
+      {/* Top bar: back on the left, quiet actions on the right */}
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="soft" size="chip" onClick={() => router.push(backUrl)} className="gap-1.5">
+          <ArrowLeft />
+          {t('buttons.back')}
         </Button>
-        <div className="flex gap-1 sm:gap-2 flex-shrink-0">
+
+        <div className="flex gap-1.5">
           {!plant.isArchived && (
-            <Button
-              variant="outline"
-              onClick={() => setIsEditModalOpen(true)}
-              className="gap-2 transition-all active:scale-95"
-            >
-              <Pencil className="w-4 h-4" />
+            <Button variant="soft" size="chip" onClick={() => setIsEditModalOpen(true)} className="gap-1.5" title={t('buttons.edit')}>
+              <Pencil />
               <span className="hidden sm:inline">{t('buttons.edit')}</span>
             </Button>
           )}
 
           {plant.isArchived ? (
-            <Button
-              variant="outline"
-              onClick={handleUnarchive}
-              disabled={isArchiving}
-              className="gap-2 transition-all active:scale-95"
-            >
-              <ArchiveRestore className="w-4 h-4" />
-              <span className="hidden sm:inline">{isArchiving ? t('buttons.restoring') : t('buttons.restore')}</span>
+            <Button variant="soft" size="chip" onClick={handleUnarchive} disabled={isArchiving} className="gap-1.5" title={t('buttons.restore')}>
+              {isArchiving ? <Loader2 className="animate-spin" /> : <ArchiveRestore />}
+              <span className="hidden sm:inline">{t('buttons.restore')}</span>
             </Button>
           ) : (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  disabled={isArchiving}
-                  className="gap-2 border-muted-foreground/30 text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-all active:scale-95"
-                >
-                  <Archive className="w-4 h-4" />
-                  <span className="hidden sm:inline">{isArchiving ? t('buttons.archiving') : t('buttons.archive')}</span>
+                <Button variant="soft" size="chip" disabled={isArchiving} className="gap-1.5" title={t('buttons.archive')}>
+                  {isArchiving ? <Loader2 className="animate-spin" /> : <Archive />}
+                  <span className="hidden sm:inline">{t('buttons.archive')}</span>
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent>
+              <AlertDialogContent className={softAlertContentClass}>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>{t('dialogs.archiveTitle')}</AlertDialogTitle>
-                  <AlertDialogDescription>
+                  <AlertDialogTitle className={softAlertTitleClass}>{t('dialogs.archiveTitle')}</AlertDialogTitle>
+                  <AlertDialogDescription className="text-[15px] leading-relaxed">
                     {t('dialogs.archiveDescription')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="transition-all active:scale-95">{t('dialogs.cancel')}</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleArchive}
-                    disabled={isArchiving}
-                    className="transition-all active:scale-95"
-                  >
-                    {isArchiving ? t('buttons.archiving') : t('buttons.archive')}
+                <AlertDialogFooter className={softAlertFooterClass}>
+                  <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
+                    {t('dialogs.cancel')}
+                  </AlertDialogCancel>
+                  <AlertDialogAction onClick={handleArchive} disabled={isArchiving} className={buttonVariants({ variant: 'flat', size: 'field' })}>
+                    {t('buttons.archive')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -226,25 +215,23 @@ export default function PlantDetailPage() {
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" className="gap-2 border-muted-foreground/30 text-muted-foreground hover:border-muted-foreground hover:text-foreground transition-all active:scale-95">
-                <Trash2 className="w-4 h-4" />
+              <Button variant="soft" size="chip" className="gap-1.5 hover:text-destructive" title={t('buttons.delete')}>
+                <Trash2 />
                 <span className="hidden sm:inline">{t('buttons.delete')}</span>
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent>
+            <AlertDialogContent className={softAlertContentClass}>
               <AlertDialogHeader>
-                <AlertDialogTitle>{t('dialogs.deleteTitle')}</AlertDialogTitle>
-                <AlertDialogDescription>
+                <AlertDialogTitle className={softAlertTitleClass}>{t('dialogs.deleteTitle')}</AlertDialogTitle>
+                <AlertDialogDescription className="text-[15px] leading-relaxed">
                   {t('dialogs.deleteDescription')}
                 </AlertDialogDescription>
               </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel className="transition-all active:scale-95">{t('dialogs.cancel')}</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-all active:scale-95"
-                >
+              <AlertDialogFooter className={softAlertFooterClass}>
+                <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
+                  {t('dialogs.cancel')}
+                </AlertDialogCancel>
+                <AlertDialogAction onClick={handleDelete} disabled={isDeleting} className={buttonVariants({ variant: 'flat-destructive', size: 'field' })}>
                   {isDeleting ? t('buttons.deleting') : t('buttons.delete')}
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -253,160 +240,96 @@ export default function PlantDetailPage() {
         </div>
       </div>
 
-      {/* Edit Modal */}
-      {plant && (
-        <EditPlantModal
-          open={isEditModalOpen}
-          onOpenChange={setIsEditModalOpen}
-          onSuccess={handleEditSuccess}
-          plant={plant}
-        />
-      )}
+      <EditPlantModal
+        open={isEditModalOpen}
+        onOpenChange={setIsEditModalOpen}
+        onSuccess={handleEditSuccess}
+        plant={plant}
+      />
 
-      {/* Plant Info */}
-      <Card className="fade-in slide-in-from-bottom-2 duration-500">
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-            {/* Photo - компактное */}
-            <div className="flex-shrink-0 w-full sm:w-48 md:w-56">
-              <div className="aspect-square relative bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden rounded-lg group">
-                {photoUrl ? (
-                  <button
-                    onClick={() => setIsPhotoGalleryOpen(true)}
-                    className="w-full h-full"
-                  >
-                    <img
-                      src={photoUrl}
-                      alt={plantName}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
-                    />
-                  </button>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Leaf className="w-20 h-20 sm:w-24 sm:h-24 text-primary/30" />
-                  </div>
-                )}
+      {/* Plant: photo + name + details */}
+      <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
+        <div className="w-full shrink-0 sm:w-60 md:w-72">
+          <div className="aspect-square overflow-hidden rounded-2xl bg-muted dark:bg-white/[0.06]">
+            {photoUrl ? (
+              <button type="button" onClick={() => setIsPhotoGalleryOpen(true)} className="h-full w-full">
+                <img
+                  src={photoUrl}
+                  alt={plantName}
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                />
+              </button>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Leaf className="h-16 w-16 text-muted-foreground/30" strokeWidth={1.25} />
               </div>
-            </div>
-
-            {/* Details - объединенные */}
-            <div className="flex-1 space-y-4 min-w-0">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <h1 className="text-xl sm:text-2xl font-semibold">{plantName || t('info.noName')}</h1>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleCopyPublicLink}
-                    className="h-8 px-2 gap-1.5 text-muted-foreground hover:text-foreground transition-all active:scale-95"
-                    title={t('buttons.copyLink')}
-                  >
-                    {isLinkCopied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span className="text-xs">{t('buttons.linkCopied')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span className="text-xs">{t('buttons.copyLink')}</span>
-                      </>
-                    )}
-                  </Button>
-                  {plant.isArchived && (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border">
-                      <Archive className="w-3 h-3" />
-                      {t('info.archivedBadge')}
-                    </span>
-                  )}
-                </div>
-                <p className="text-sm text-muted-foreground">{t('info.title')}</p>
-              </div>
-
-              <div className="grid gap-3 sm:gap-4">
-                <div className="flex items-start gap-3">
-                  <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium">{t('info.genus')}</p>
-                    <p className="text-sm text-muted-foreground truncate">{getDisplayName(genus, language) || t('info.genusNotSet')}</p>
-                  </div>
-                </div>
-
-                {variety && (
-                  <div className="flex items-start gap-3">
-                    <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{t('info.variety')}</p>
-                      <p className="text-sm text-muted-foreground truncate">{getDisplayName(variety, language)}</p>
-                    </div>
-                  </div>
-                )}
-
-                {plant.purchaseDate && (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium">{t('info.purchaseDate')}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {new Date(plant.purchaseDate).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {plant.description && (
-                  <div className="flex items-start gap-3">
-                    <FileText className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium mb-1">{t('info.description')}</p>
-                      <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
-                        {plant.description}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {plant.shelves && plant.shelves.length > 0 && (
-                  <div className="flex items-start gap-3">
-                    <Layers className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium mb-2">
-                        {t('info.shelves')} ({plant.shelves.length})
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {plant.shelves.map((shelf) => {
-                          const shelfData = shelf as Shelf;
-                          return (
-                            <Button
-                              key={shelfData._id}
-                              variant="outline"
-                              size="sm"
-                              className="transition-all active:scale-95"
-                              onClick={() => router.push(`/shelves/${shelfData._id}`)}
-                            >
-                              <Layers className="w-3 h-3 mr-1.5" />
-                              {shelfData.name}
-                            </Button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Plant History Timeline */}
+        <div className="min-w-0 flex-1 space-y-6">
+          <div>
+            {plant.isArchived && (
+              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[13px] text-muted-foreground dark:bg-white/[0.06]">
+                <Archive className="h-3.5 w-3.5" strokeWidth={1.75} />
+                {t('info.archivedBadge')}
+              </span>
+            )}
+            <div className="flex items-start gap-1">
+              <h1 className="min-w-0 break-words font-serif text-[26px] font-normal leading-tight tracking-tight sm:text-3xl">
+                {genusName || t('info.noName')}
+              </h1>
+              <button
+                type="button"
+                onClick={handleCopyPublicLink}
+                title={t('buttons.copyLink')}
+                aria-label={t('buttons.copyLink')}
+                className={cn(iconButtonClass, 'mt-0.5')}
+              >
+                {isLinkCopied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
+              </button>
+            </div>
+            {varietyName && <p className="mt-1 text-[17px] text-muted-foreground">{varietyName}</p>}
+          </div>
+
+          {hasDetails && (
+            <dl className={softGroupClass}>
+              {plant.purchaseDate && (
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <dt className="text-[15px] text-muted-foreground">{t('info.purchaseDate')}</dt>
+                  <dd className="text-right text-[15px]">
+                    {format.dateTime(new Date(plant.purchaseDate), { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </dd>
+                </div>
+              )}
+              {shelves.length > 0 && (
+                <div className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <dt className="shrink-0 text-[15px] text-muted-foreground sm:pt-1">{t('info.shelves')}</dt>
+                  <dd className="flex flex-wrap gap-1.5 sm:justify-end">
+                    {shelves.map((shelf) => (
+                      <Link
+                        key={shelf._id}
+                        href={`/shelves/${shelf._id}`}
+                        className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-lg bg-background px-2.5 text-[13px] transition-colors hover:bg-background/70 dark:bg-white/[0.08] dark:hover:bg-white/[0.12]"
+                      >
+                        <Layers className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                        <span className="truncate">{shelf.name}</span>
+                      </Link>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {plant.description && (
+            <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{plant.description}</p>
+          )}
+        </div>
+      </section>
+
       <PlantHistoryTimeline plantId={plant._id} />
 
-      {/* Photo Gallery */}
       {isPhotoGalleryOpen && photoUrl && (
         <PhotoGallery
           photos={[photoUrl]}

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Shelf, getShelfPhotoUrl, getPlantPhotoUrl } from '@/lib/api';
 import { Layers } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 interface ShelfCardProps {
   shelf: Shelf;
@@ -13,18 +14,37 @@ interface ShelfCardProps {
 
 export function ShelfCard({ shelf, index = 0, href }: ShelfCardProps) {
   const t = useTranslations('ShelfCard');
+  const plantsCount = shelf.plantsCount || (shelf.plants || []).length;
+
+  return (
+    <Link href={href ?? `/shelves/${shelf._id}`} className="group block">
+      <ShelfCover shelf={shelf} className="mb-2.5" />
+
+      <div className="min-w-0 space-y-0.5 px-0.5">
+        <h3 className="truncate text-sm font-medium text-foreground">{shelf.name}</h3>
+        <p className="truncate text-[13px] text-muted-foreground">
+          {plantsCount > 0 ? t('plantsCount', { count: plantsCount }) : t('empty')}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+interface ShelfCoverProps {
+  shelf: Pick<Shelf, 'name' | 'photo' | 'plants'>;
+  className?: string;
+}
+
+// Square shelf cover: its own photo, otherwise a small fan of the first plant photos, otherwise an icon
+export function ShelfCover({ shelf, className }: ShelfCoverProps) {
   const shelfPhotoUrl = getShelfPhotoUrl(shelf.photo);
-  const plants = shelf.plants || [];
-  const plantsCount = shelf.plantsCount || plants.length;
-  const plantPhotos = plants
+  const plantPhotos = (shelf.plants || [])
     .map(plant => getPlantPhotoUrl(plant.photo))
     .filter(Boolean)
     .slice(0, 3);
 
   return (
-    <Link href={href ?? `/shelves/${shelf._id}`} className="group block">
-      {/* Cover (redesign): rounded, no shadow, same look as plant cards */}
-      <div className="relative mb-2.5 aspect-square overflow-hidden rounded-xl bg-muted dark:bg-white/[0.06]">
+    <div className={cn('relative aspect-square overflow-hidden rounded-xl bg-muted dark:bg-white/[0.06]', className)}>
         {shelfPhotoUrl ? (
           <img
             src={shelfPhotoUrl}
@@ -71,14 +91,6 @@ export function ShelfCard({ shelf, index = 0, href }: ShelfCardProps) {
             <Layers className="h-10 w-10 text-muted-foreground/30" strokeWidth={1.25} />
           </div>
         )}
-      </div>
-
-      <div className="min-w-0 space-y-0.5 px-0.5">
-        <h3 className="truncate text-sm font-medium text-foreground">{shelf.name}</h3>
-        <p className="truncate text-[13px] text-muted-foreground">
-          {plantsCount > 0 ? t('plantsCount', { count: plantsCount }) : t('empty')}
-        </p>
-      </div>
-    </Link>
+    </div>
   );
 }

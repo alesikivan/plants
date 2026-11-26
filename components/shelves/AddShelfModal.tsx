@@ -319,7 +319,7 @@ export function AddShelfModal({ open, onOpenChange, onSuccess, editShelf }: AddS
                   <span className="sr-only">{t('plants.loadingText')}</span>
                 </div>
               ) : plants.length === 0 ? (
-                <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground dark:bg-white/[0.04]">
+                <p className="rounded-xl bg-surface px-4 py-3 text-sm text-muted-foreground">
                   {t('plants.noPlants')}
                 </p>
               ) : (

@@ -194,7 +194,7 @@ export function WishlistCard({ wishlistItem, onUpdate }: WishlistCardProps) {
           <DialogHeader className={softDialogHeaderClass}>
             <DialogTitle className={softDialogTitleClass}>{genusName || t('noName')}</DialogTitle>
           </DialogHeader>
-          <dl className="mt-3 divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]">
+          <dl className="mt-3 divide-y divide-border/70 overflow-hidden rounded-xl bg-surface dark:divide-white/10">
             {varietyName && (
               <div className="px-4 py-3">
                 <dt className="text-[13px] text-muted-foreground">{t('infoVariety')}</dt>

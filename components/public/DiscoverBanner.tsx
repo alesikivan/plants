@@ -2,90 +2,49 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { ArrowRight, Leaf, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Users, Leaf, Sparkles } from 'lucide-react';
 
-export function DiscoverBanner() {
-  const t = useTranslations('DiscoverBanner');
+interface DiscoverBannerBaseProps {
+  /** Message namespace with title / description / buttonText */
+  namespace: 'DiscoverBanner' | 'ShelfDiscoverBanner' | 'WishlistDiscoverBanner';
+  icon: LucideIcon;
+}
+
+// Guest call-to-action (redesign): calm gray panel, serif title, one green button + quiet sign-in link
+export function DiscoverBannerBase({ namespace, icon: Icon }: DiscoverBannerBaseProps) {
+  const t = useTranslations(namespace);
+  const common = useTranslations('DiscoverBanner');
+
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 border border-primary/20 p-6 sm:p-8">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Floating leaf 1 */}
-        <div className="absolute top-4 left-8 opacity-10 animate-float" style={{ animationDuration: '6s' }}>
-          <Leaf className="w-8 h-8 text-primary rotate-45" />
-        </div>
-        {/* Floating leaf 2 */}
-        <div className="absolute top-20 right-12 opacity-10 animate-float" style={{ animationDuration: '8s', animationDelay: '1s' }}>
-          <Leaf className="w-6 h-6 text-primary -rotate-12" />
-        </div>
-        {/* Floating sparkle */}
-        <div className="absolute bottom-8 right-8 opacity-15 animate-bounce" style={{ animationDuration: '3s' }}>
-          <Sparkles className="w-7 h-7 text-primary" />
-        </div>
+    <div className="flex flex-col gap-5 rounded-2xl bg-surface p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-7">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary dark:bg-primary/20">
+        <Icon className="h-5 w-5" strokeWidth={1.75} />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10">
-        <div className="flex items-center gap-2 mb-4 animate-fade-in" style={{ animationDuration: '0.8s' }}>
-          <Users className="w-5 h-5 text-primary" />
-          <p className="text-sm font-semibold text-primary uppercase tracking-wider">{t('joinCommunity')}</p>
-        </div>
-
-        <div className="space-y-3 mb-6 animate-fade-in" style={{ animationDuration: '1s', animationDelay: '0.1s' }}>
-          <h3 className="text-xl sm:text-2xl font-bold text-foreground">
-            {t('title')}
-          </h3>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {t('description')}
-          </p>
-        </div>
-
-        <div className="animate-fade-in" style={{ animationDuration: '1.2s', animationDelay: '0.2s' }}>
-          <Button
-            asChild
-            size="lg"
-            className="relative group px-8 py-6 text-base font-bold bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary hover:via-primary/95 hover:to-primary transition-all duration-300"
-          >
-            <Link href="/register" className="gap-3 flex items-center justify-center">
-              <span className="text-lg">✨</span>
-              <span>{t('buttonText')}</span>
-              <span className="group-hover:translate-x-2 transition-transform text-lg">→</span>
-            </Link>
-          </Button>
-        </div>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-serif text-xl font-normal leading-snug tracking-tight sm:text-[22px]">{t('title')}</h3>
+        <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{t('description')}</p>
       </div>
 
-      {/* CSS animations */}
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% {
-            transform: translateY(0px) rotate(0deg);
-          }
-          50% {
-            transform: translateY(-20px) rotate(10deg);
-          }
-        }
-
-        @keyframes fade-in {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .animate-float {
-          animation: float 6s ease-in-out infinite;
-        }
-
-        .animate-fade-in {
-          animation: fade-in forwards ease-out;
-        }
-      `}</style>
+      <div className="flex shrink-0 flex-col items-start gap-2.5 sm:items-end">
+        <Button variant="flat" size="field" asChild className="group gap-1.5">
+          <Link href="/register">
+            {t('buttonText')}
+            <ArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
+        </Button>
+        <p className="text-[13px] text-muted-foreground">
+          {common('haveAccount')}{' '}
+          <Link href="/login" className="text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground/60">
+            {common('login')}
+          </Link>
+        </p>
+      </div>
     </div>
   );
+}
+
+export function DiscoverBanner() {
+  return <DiscoverBannerBase namespace="DiscoverBanner" icon={Leaf} />;
 }

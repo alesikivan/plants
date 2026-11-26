@@ -24,6 +24,10 @@
     --muted: 0 0% 96%;
     --muted-foreground: 0 0% 50%;
 
+    /* Surface - solid gray for cards, panels and grouped lists */
+    --surface: 0 0% 95.8%;
+    --surface-hover: 0 0% 93.8%;
+
     /* Accent - subtle highlight */
     --accent: 0 0% 95%;
     --accent-foreground: 0 0% 10%;
@@ -60,6 +64,8 @@
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 18%;
     --muted-foreground: 0 0% 60%;
+    --surface: 0 0% 11.5%;
+    --surface-hover: 0 0% 14.5%;
     --accent: 0 0% 20%;
     --accent-foreground: 0 0% 98%;
     --destructive: 4 66% 58%;

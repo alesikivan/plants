@@ -155,7 +155,7 @@ export function TelegramCommunityBanner() {
           </a>
 
           {/* Auto-publish settings as one grouped list */}
-          <div className="divide-y divide-border/70 overflow-hidden rounded-xl bg-muted/60 dark:divide-white/10 dark:bg-white/[0.04]">
+          <div className="divide-y divide-border/70 overflow-hidden rounded-xl bg-surface dark:divide-white/10">
             <label
               htmlFor="tg-banner-plants"
               className={cn(

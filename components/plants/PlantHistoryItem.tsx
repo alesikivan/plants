@@ -1,10 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Calendar, Pencil, Trash2, Camera } from 'lucide-react';
+import { useTranslations, useFormatter } from 'next-intl';
+import { buttonVariants } from '@/components/ui/button';
+import { Pencil, Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+} from '@/components/ui/soft-styles';
 import { PlantHistory, getPlantHistoryPhotoUrl } from '@/lib/api';
 import { EditHistoryModal } from './EditHistoryModal';
 import { PhotoGallery } from './PhotoGallery';
@@ -38,74 +44,60 @@ export function PlantHistoryItem({
   isPublic = false,
 }: PlantHistoryItemProps) {
   const t = useTranslations('PlantHistoryTimeline');
+  const format = useFormatter();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
   const photoUrls = historyItem.photos.map(photo => getPlantHistoryPhotoUrl(photo)!);
 
-  const date = new Date(historyItem.date);
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const year = date.getFullYear();
-  const formattedDate = `${day}.${month}.${year}`;
+  const formattedDate = format.dateTime(new Date(historyItem.date), { year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
     <>
-      <div className="relative flex gap-3 group">
-        {/* Timeline line and icon */}
-        <div className="relative flex flex-col items-center pt-1">
-          {/* Icon circle */}
-          <div className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center z-10 flex-shrink-0">
-            <Calendar className="w-4 h-4 text-muted-foreground" />
-          </div>
-          {/* Vertical line */}
-          {!isLast && (
-            <div className="absolute top-11 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-border" />
-          )}
+      <div className="group relative flex gap-4">
+        {/* Timeline: small dot + hairline down to the next entry */}
+        <div className="relative flex w-3 shrink-0 justify-center pt-[7px]">
+          <span className="relative z-10 h-2.5 w-2.5 rounded-full bg-primary/70 ring-4 ring-background" />
+          {!isLast && <span className="absolute bottom-0 top-[18px] w-px bg-border dark:bg-white/10" />}
         </div>
 
-        {/* Content */}
-        <div className="flex-1 pb-8 pt-3">
-          {/* Date at top */}
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs text-muted-foreground">
-              {formattedDate}
-            </span>
+        <div className={cn('min-w-0 flex-1', isLast ? 'pb-2' : 'pb-9')}>
+          <div className="flex min-h-[24px] items-center justify-between gap-2">
+            <span className="text-[14px] font-medium text-foreground/80">{formattedDate}</span>
             {!isPublic && (
-              <div className="flex gap-0.5">
-                <Button
-                  variant="ghost"
-                  size="sm"
+              <div className="-my-1 flex gap-0.5">
+                <button
+                  type="button"
                   onClick={() => setIsEditModalOpen(true)}
-                  className="h-7 w-7 p-0 text-muted-foreground hover:bg-muted"
+                  aria-label={t('edit')}
+                  title={t('edit')}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.06]"
                 >
-                  <Pencil className="w-3.5 h-3.5" />
-                </Button>
+                  <Pencil className="h-4 w-4" strokeWidth={1.75} />
+                </button>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    <button
+                      type="button"
+                      aria-label={t('deleteDialog.delete')}
+                      title={t('deleteDialog.delete')}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-destructive dark:hover:bg-white/[0.06]"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                      <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
                   </AlertDialogTrigger>
-                  <AlertDialogContent>
+                  <AlertDialogContent className={softAlertContentClass}>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>{t('deleteDialog.title')}</AlertDialogTitle>
-                      <AlertDialogDescription>
+                      <AlertDialogTitle className={softAlertTitleClass}>{t('deleteDialog.title')}</AlertDialogTitle>
+                      <AlertDialogDescription className="text-[15px] leading-relaxed">
                         {t('deleteDialog.description')}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel className="transition-all active:scale-95">
+                    <AlertDialogFooter className={softAlertFooterClass}>
+                      <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
                         {t('deleteDialog.cancel')}
                       </AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={onDelete}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-all active:scale-95"
-                      >
+                      <AlertDialogAction onClick={onDelete} className={buttonVariants({ variant: 'flat-destructive', size: 'field' })}>
                         {t('deleteDialog.delete')}
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -115,24 +107,23 @@ export function PlantHistoryItem({
             )}
           </div>
 
-          {/* Comment */}
-          <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed mb-3">
-            {historyItem.comment}
-          </p>
+          {historyItem.comment && (
+            <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{historyItem.comment}</p>
+          )}
 
-          {/* Photos grid with wrap */}
           {historyItem.photos.length > 0 && (
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
+            <div className="mt-3 grid max-w-md grid-cols-3 gap-2">
               {historyItem.photos.map((photo, index) => (
                 <button
                   key={photo}
+                  type="button"
                   onClick={() => setSelectedPhotoIndex(index)}
-                  className="aspect-square rounded-lg overflow-hidden bg-muted transition-all hover:scale-105 hover:shadow-md active:scale-95"
+                  className="aspect-square overflow-hidden rounded-xl bg-muted"
                 >
                   <img
                     src={getPlantHistoryPhotoUrl(photo)}
-                    alt={`Photo ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.04]"
                   />
                 </button>
               ))}

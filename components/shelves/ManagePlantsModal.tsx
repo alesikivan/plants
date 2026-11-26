@@ -163,7 +163,7 @@ export function ManagePlantsModal({ open, onOpenChange, onSuccess, shelf }: Mana
               <span className="sr-only">{t('loadingText')}</span>
             </div>
           ) : plants.length === 0 ? (
-            <p className="rounded-xl bg-muted/60 px-4 py-6 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">
+            <p className="rounded-xl bg-surface px-4 py-6 text-center text-sm text-muted-foreground">
               {t('noPlants')}
             </p>
           ) : (

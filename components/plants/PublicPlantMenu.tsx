@@ -1,11 +1,19 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useTranslations } from 'next-intl';
-import { MoreVertical, AlertCircle, Save } from 'lucide-react';
+import { MoreVertical, Save } from 'lucide-react';
 import { toast } from 'sonner';
+import { buttonVariants } from '@/components/ui/button';
+import {
+  softAlertCancelExtraClass,
+  softAlertContentClass,
+  softAlertFooterClass,
+  softAlertTitleClass,
+} from '@/components/ui/soft-styles';
 import { cn } from '@/lib/utils';
-import { menuItemClass, menuPaddingClass, menuSurfaceClass } from '@/components/ui/menu-styles';
+import { menuItemClass, menuPaddingClass } from '@/components/ui/menu-styles';
 import { wishlistApi } from '@/lib/api/wishlist';
 import { Plant, Genus, Variety } from '@/lib/api';
 import {
@@ -39,21 +47,6 @@ export function PublicPlantMenu({ plant, userId, username }: PublicPlantMenuProp
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close menu on click outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen]);
 
   const getGenusId = () => {
     return typeof plant.genusId === 'string'
@@ -130,57 +123,56 @@ export function PublicPlantMenu({ plant, userId, username }: PublicPlantMenuProp
   };
 
   return (
-    <div ref={menuRef} className="relative">
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsOpen(!isOpen);
-        }}
-        className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
-        aria-label={t('menuAlt')}
-      >
-        <MoreVertical className="w-4 h-4" />
-      </button>
-
-      {isOpen && (
-        <div className={cn('absolute right-0 z-50 mt-1.5 min-w-max animate-in fade-in-0 zoom-in-95', menuSurfaceClass, menuPaddingClass)}>
+    <div>
+      {/* Radix popover: flips/shifts to stay on screen (the old absolute menu got clipped on phones) */}
+      <Popover open={isOpen} onOpenChange={setIsOpen}>
+        <PopoverTrigger asChild>
           <button
-            onClick={(e) => {
-              e.stopPropagation();
-              checkAndAddToWishlist();
-            }}
-            disabled={isLoading}
-            className={cn(menuItemClass, 'cursor-pointer disabled:cursor-not-allowed')}
+            type="button"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground dark:hover:bg-white/[0.06] dark:data-[state=open]:bg-white/[0.06]"
+            aria-label={t('menuAlt')}
           >
-            {isLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                {t('loading')}
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                {t('addToWishlist')}
-              </>
-            )}
+            <MoreVertical className="h-4 w-4" strokeWidth={1.75} />
           </button>
-        </div>
-      )}
+        </PopoverTrigger>
+        <PopoverContent align="end" collisionPadding={12} className={cn('w-auto min-w-max', menuPaddingClass)}>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                checkAndAddToWishlist();
+              }}
+              disabled={isLoading}
+              className={cn(menuItemClass, 'cursor-pointer disabled:cursor-not-allowed')}
+            >
+              {isLoading ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                  {t('loading')}
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" />
+                  {t('addToWishlist')}
+                </>
+              )}
+            </button>
+        </PopoverContent>
+      </Popover>
 
       {/* Confirmation dialog */}
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
-        <AlertDialogContent>
-          <AlertDialogTitle className="flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-warning" />
-            {t('confirmTitle')}
-          </AlertDialogTitle>
-          <AlertDialogDescription>{t('confirmDescription')}</AlertDialogDescription>
-          <div className="flex gap-3 justify-end">
-            <AlertDialogCancel>{t('confirmCancel')}</AlertDialogCancel>
+        <AlertDialogContent className={softAlertContentClass}>
+          <AlertDialogTitle className={softAlertTitleClass}>{t('confirmTitle')}</AlertDialogTitle>
+          <AlertDialogDescription className="text-[15px] leading-relaxed">{t('confirmDescription')}</AlertDialogDescription>
+          <div className={cn('flex', softAlertFooterClass)}>
+            <AlertDialogCancel className={cn(buttonVariants({ variant: 'soft', size: 'field' }), softAlertCancelExtraClass)}>
+              {t('confirmCancel')}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => addToWishlist()}
               disabled={isLoading}
-              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              className={buttonVariants({ variant: 'flat', size: 'field' })}
             >
               {isLoading ? (
                 <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin mr-2" />

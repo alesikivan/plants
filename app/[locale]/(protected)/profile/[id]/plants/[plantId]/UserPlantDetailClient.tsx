@@ -2,11 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations, useLocale, useFormatter } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, Calendar, EyeOff, FileText, Leaf, MessageSquare, Copy, Check, User, Bookmark } from 'lucide-react';
-import { usersApi, Plant, PlantHistory, Genus, Variety, getPlantPhotoUrl, getPlantHistoryPhotoUrl } from '@/lib/api';
+import { ArrowLeft, EyeOff, Leaf, NotebookPen, Copy, Check, Bookmark, Loader2 } from 'lucide-react';
+import { usersApi, Plant, PlantHistory, Genus, Variety, getPlantPhotoUrl } from '@/lib/api';
+import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { PlantHistoryItem } from '@/components/plants/PlantHistoryItem';
+import {
+  softEmptyIconClass,
+  softEmptyPanelClass,
+  softEmptyTextClass,
+  softEmptyTitleClass,
+  softGroupClass,
+} from '@/components/ui/soft-styles';
 import { bookmarksApi } from '@/lib/api/bookmarks';
 import { useAuthStore } from '@/lib/store/authStore';
 import { getDisplayName } from '@/lib/utils/language';
@@ -34,6 +43,7 @@ export default function UserPlantDetailClient({
 }: UserPlantDetailClientProps) {
   const t = useTranslations('UserPlantDetailPage');
   const locale = useLocale();
+  const format = useFormatter();
   const params = useParams();
   const router = useRouter();
   const userId = (params.id as string) || propsUserId;
@@ -49,7 +59,6 @@ export default function UserPlantDetailClient({
   const [historyHidden, setHistoryHidden] = useState(initialHistoryHidden);
   const [isLoading, setIsLoading] = useState(!initialPlant && !initialPlantHidden);
   const [isPhotoGalleryOpen, setIsPhotoGalleryOpen] = useState(false);
-  const [selectedHistoryPhotos, setSelectedHistoryPhotos] = useState<{ photos: string[]; index: number } | null>(null);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -133,36 +142,28 @@ export default function UserPlantDetailClient({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64 fade-in duration-300">
-        <div className="text-center space-y-2">
-          <Leaf className="w-12 h-12 text-primary/50 animate-pulse mx-auto" />
-          <p className="text-muted-foreground">{t('loading')}</p>
-        </div>
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
+  const backChip = user && (
+    <Button variant="soft" size="chip" onClick={() => router.back()} className="gap-1.5">
+      <ArrowLeft />
+      {t('back')}
+    </Button>
+  );
+
   if (plantHidden) {
     return (
-      <div className="space-y-6 fade-in slide-in-from-bottom-2 duration-700">
-        <Button
-          variant="ghost"
-          onClick={() => router.back()}
-          className="gap-2 transition-all active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {t('back')}
-        </Button>
-
-        <Card>
-          <CardContent className="py-12">
-            <div className="flex flex-col items-center justify-center text-center">
-              <EyeOff className="w-16 h-16 text-muted-foreground/50 mb-4" />
-              <h1 className="text-xl font-semibold mb-2">{t('plantHidden.title')}</h1>
-              <p className="text-muted-foreground">{t('plantHidden.description')}</p>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="mx-auto max-w-4xl space-y-8">
+        {backChip}
+        <div className={softEmptyPanelClass}>
+          <EyeOff className={softEmptyIconClass} strokeWidth={1.5} />
+          <h1 className={softEmptyTitleClass}>{t('plantHidden.title')}</h1>
+          <p className={softEmptyTextClass}>{t('plantHidden.description')}</p>
+        </div>
       </div>
     );
   }
@@ -171,262 +172,148 @@ export default function UserPlantDetailClient({
 
   const genus = typeof plant.genusId === 'object' ? plant.genusId as Genus : null;
   const variety = typeof plant.varietyId === 'object' ? plant.varietyId as Variety : null;
-
-  const plantName = [getDisplayName(genus, language), getDisplayName(variety, language)]
-    .filter(Boolean).join(' - ');
+  const genusName = getDisplayName(genus, language);
+  const varietyName = getDisplayName(variety, language);
+  const plantName = [genusName, varietyName].filter(Boolean).join(' - ');
   const photoUrl = getPlantPhotoUrl(plant.photo);
+  const hasDetails = !!profile || !!plant.purchaseDate;
+
+  const iconButtonClass =
+    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 dark:hover:bg-white/[0.06]';
 
   return (
-    <div className="space-y-6 fade-in slide-in-from-bottom-2 duration-700">
-      {user && (
-        <Button
-          variant="ghost"
-          onClick={() => router.back()}
-          className="gap-2 transition-all active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          {t('back')}
-        </Button>
-      )}
+    <div className="mx-auto max-w-4xl space-y-12 pb-4">
+      {backChip}
 
-      {/* Plant Info */}
-      <Card>
-        <CardContent className="p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-            <div className="flex-shrink-0 w-full sm:w-48 md:w-56">
-              <div className="aspect-square relative bg-gradient-to-br from-primary/10 to-primary/5 overflow-hidden rounded-lg group">
-                {photoUrl ? (
-                  <button onClick={() => setIsPhotoGalleryOpen(true)} className="w-full h-full">
-                    <img
-                      src={photoUrl}
-                      alt={plantName}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
-                    />
-                  </button>
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Leaf className="w-20 h-20 sm:w-24 sm:h-24 text-primary/30" />
-                  </div>
-                )}
+      {/* Plant: photo + name + details */}
+      <section className="flex flex-col gap-6 sm:flex-row sm:gap-8">
+        <div className="w-full shrink-0 sm:w-60 md:w-72">
+          <div className="aspect-square overflow-hidden rounded-2xl bg-muted dark:bg-white/[0.06]">
+            {photoUrl ? (
+              <button type="button" onClick={() => setIsPhotoGalleryOpen(true)} className="h-full w-full">
+                <img
+                  src={photoUrl}
+                  alt={plantName}
+                  className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
+                />
+              </button>
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Leaf className="h-16 w-16 text-muted-foreground/30" strokeWidth={1.25} />
               </div>
-            </div>
-
-            <div className="flex-1 space-y-4 min-w-0">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <h1 className="text-xl sm:text-2xl font-semibold">
-                    {plantName || 'Noname'}
-                  </h1>
-
-                  {user && !isOwnPlant && plant && profile && (
-                    <PublicPlantMenu plant={plant} userId={userId} username={profile.name} />
-                  )}
-
-                  {user && !isOwnPlant && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleBookmarkToggle}
-                      disabled={isBookmarkLoading}
-                      className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground transition-all active:scale-95 shrink-0"
-                      title={isBookmarked ? t('bookmark.remove') : t('bookmark.save')}
-                    >
-                      <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current text-primary' : ''}`} />
-                    </Button>
-                  )}
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleCopyPlantLink}
-                    className="h-8 px-2 gap-1.5 text-muted-foreground hover:text-foreground transition-all active:scale-95"
-                    title={t('plantInfo.copyLinkTooltip')}
-                  >
-                    {isLinkCopied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" />
-                        <span className="text-xs">{t('plantInfo.copiedButton')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span className="text-xs">{t('plantInfo.copyButton')}</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">{t('plantInfo.title')}</p>
-              </div>
-
-              <div className="grid gap-6">
-                {/* Two column layout for genus, variety, owner, and purchase date */}
-                <div className="flex items-center flex-wrap gap-4">
-                  <div className="space-y-4 mr-10">
-                    {profile && (
-                      <div className="flex items-start gap-3">
-                        <User className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{t('plantInfo.owner')}</p>
-                          <button
-                            onClick={() => router.push(`/profile/${userId}`)}
-                            className="text-sm font-medium text-primary hover:underline transition-all active:scale-95"
-                          >
-                            {profile.name}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {plant.purchaseDate && (
-                      <div className="flex items-start gap-3">
-                        <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{t('plantInfo.purchaseDate')}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {new Date(plant.purchaseDate).toLocaleDateString(locale === 'ru' ? 'ru-RU' : 'en-US', {
-                              year: 'numeric', month: 'long', day: 'numeric',
-                            })}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-4 mr-10 flex flex-col h-full">
-                    <div className="flex items-start gap-3">
-                      <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
-                        <p className="text-sm font-medium">{t('plantInfo.genus')}</p>
-                        <p className="text-sm text-muted-foreground truncate">
-                          {getDisplayName(genus, language) || t('plantInfo.genusEmpty')}
-                        </p>
-                      </div>
-                    </div>
-
-                    {variety && (
-                      <div className="flex items-start gap-3">
-                        <Leaf className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{t('plantInfo.variety')}</p>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {getDisplayName(variety, language)}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Description spans full width */}
-                {plant.description && (
-                  <div className="flex items-start gap-3">
-                    <FileText className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium mb-1">{t('plantInfo.description')}</p>
-                      <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
-                        {plant.description}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Discover Banner for unregistered users */}
+        <div className="min-w-0 flex-1 space-y-6">
+          <div>
+            <div className="flex items-start gap-1">
+              <h1 className="min-w-0 break-words font-serif text-[26px] font-normal leading-tight tracking-tight sm:text-3xl">
+                {genusName || t('plantInfo.genusEmpty')}
+              </h1>
+              <div className="mt-0.5 flex shrink-0 items-center">
+                {user && !isOwnPlant && (
+                  <button
+                    type="button"
+                    onClick={handleBookmarkToggle}
+                    disabled={isBookmarkLoading}
+                    title={isBookmarked ? t('bookmark.remove') : t('bookmark.save')}
+                    aria-label={isBookmarked ? t('bookmark.remove') : t('bookmark.save')}
+                    aria-pressed={isBookmarked}
+                    className={iconButtonClass}
+                  >
+                    <Bookmark className={cn('h-4 w-4', isBookmarked && 'fill-current text-primary')} strokeWidth={1.75} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopyPlantLink}
+                  title={t('plantInfo.copyLinkTooltip')}
+                  aria-label={t('plantInfo.copyLinkTooltip')}
+                  className={iconButtonClass}
+                >
+                  {isLinkCopied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" strokeWidth={1.75} />}
+                </button>
+                {user && !isOwnPlant && profile && (
+                  <PublicPlantMenu plant={plant} userId={userId} username={profile.name} />
+                )}
+              </div>
+            </div>
+            {varietyName && <p className="mt-1 text-[17px] text-muted-foreground">{varietyName}</p>}
+          </div>
+
+          {hasDetails && (
+            <dl className={softGroupClass}>
+              {profile && (
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <dt className="text-[15px] text-muted-foreground">{t('plantInfo.owner')}</dt>
+                  <dd className="min-w-0">
+                    <Link
+                      href={`/profile/${userId}`}
+                      className="block truncate text-right text-[15px] text-primary transition-colors hover:text-primary/80 hover:underline hover:underline-offset-4"
+                    >
+                      {profile.name}
+                    </Link>
+                  </dd>
+                </div>
+              )}
+              {plant.purchaseDate && (
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+                  <dt className="text-[15px] text-muted-foreground">{t('plantInfo.purchaseDate')}</dt>
+                  <dd className="text-right text-[15px]">
+                    {format.dateTime(new Date(plant.purchaseDate), { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {plant.description && (
+            <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{plant.description}</p>
+          )}
+        </div>
+      </section>
+
       {isMounted && !user && <DiscoverBanner />}
 
-      {/* History (read-only) */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-lg">{t('history.title')}</CardTitle>
-          <CardDescription>
-            {historyHidden ? t('history.hiddenByUser') : history.length > 0 ? t('history.total', { count: history.length }) : t('history.empty')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-2">
-          {historyHidden ? (
-            <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
-              <EyeOff className="w-5 h-5" />
-              <span>{t('history.hiddenMessage')}</span>
-            </div>
-          ) : history.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-                <MessageSquare className="w-8 h-8 text-primary/50" />
-              </div>
-              <p className="text-sm">{t('history.emptyState')}</p>
-            </div>
-          ) : (
-            <div className="relative">
-              {history.map((item, index) => {
-                const isLast = index === history.length - 1;
-                const photoUrls = item.photos.map(p => getPlantHistoryPhotoUrl(p)!);
-                const date = new Date(item.date);
-                const day = String(date.getDate()).padStart(2, '0');
-                const month = String(date.getMonth() + 1).padStart(2, '0');
-                const year = date.getFullYear();
-                const formattedDate = `${day}.${month}.${year}`;
-                return (
-                  <div key={item._id} className="relative flex gap-3">
-                    <div className="relative flex flex-col items-center pt-1">
-                      <div className="w-10 h-10 rounded-full bg-muted/50 flex items-center justify-center z-10 flex-shrink-0">
-                        <Calendar className="w-4 h-4 text-muted-foreground" />
-                      </div>
-                      {!isLast && (
-                        <div className="absolute top-11 bottom-0 left-1/2 -translate-x-1/2 w-[2px] bg-border" />
-                      )}
-                    </div>
-
-                    <div className="flex-1 pb-8 pt-2">
-                      <span className="text-xs text-muted-foreground">{formattedDate}</span>
-                      {item.comment && (
-                        <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed mt-2 mb-3">
-                          {item.comment}
-                        </p>
-                      )}
-                      {item.photos.length > 0 && (
-                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
-                          {item.photos.map((photo, photoIdx) => (
-                            <button
-                              key={photo}
-                              onClick={() => setSelectedHistoryPhotos({ photos: photoUrls, index: photoIdx })}
-                              className="aspect-square rounded-lg overflow-hidden bg-muted transition-all hover:scale-105 hover:shadow-md active:scale-95"
-                            >
-                              <img
-                                src={getPlantHistoryPhotoUrl(photo)}
-                                alt={`PlantPhoto ${photoIdx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+      {/* History (read-only) — same timeline as on the owner's page */}
+      <section className="space-y-5">
+        <div>
+          <h2 className="font-serif text-2xl font-normal tracking-tight">{t('history.title')}</h2>
+          {!historyHidden && history.length > 0 && (
+            <p className="mt-1 text-[15px] text-muted-foreground">{t('history.total', { count: history.length })}</p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+
+        {historyHidden ? (
+          <div className={cn(softEmptyPanelClass, 'flex-row justify-center gap-2 py-8 text-[15px] text-muted-foreground')}>
+            <EyeOff className="h-4 w-4" strokeWidth={1.75} />
+            <span>{t('history.hiddenMessage')}</span>
+          </div>
+        ) : history.length === 0 ? (
+          <div className={cn(softEmptyPanelClass, 'flex-row justify-center gap-2 py-8 text-[15px] text-muted-foreground')}>
+            <NotebookPen className="h-4 w-4" strokeWidth={1.75} />
+            <span>{t('history.emptyState')}</span>
+          </div>
+        ) : (
+          <div>
+            {history.map((item, index) => (
+              <PlantHistoryItem
+                key={item._id}
+                historyItem={item}
+                plantId={plant._id}
+                onEditSuccess={() => {}}
+                onDelete={() => {}}
+                isLast={index === history.length - 1}
+                isPublic
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {isPhotoGalleryOpen && photoUrl && (
-        <PhotoGallery
-          photos={[photoUrl]}
-          initialIndex={0}
-          onClose={() => setIsPhotoGalleryOpen(false)}
-        />
-      )}
-
-      {selectedHistoryPhotos && (
-        <PhotoGallery
-          photos={selectedHistoryPhotos.photos}
-          initialIndex={selectedHistoryPhotos.index}
-          onClose={() => setSelectedHistoryPhotos(null)}
-        />
+        <PhotoGallery photos={[photoUrl]} initialIndex={0} onClose={() => setIsPhotoGalleryOpen(false)} />
       )}
     </div>
   );

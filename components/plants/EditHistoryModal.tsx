@@ -9,7 +9,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { DatePicker } from '@/components/ui/date-picker';
 import { MultiFileInput } from '@/components/ui/multi-file-input';
-import { Calendar, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { comboboxSoftTriggerClass } from '@/components/ui/combobox';
+import {
+  softDialogContentClass,
+  softDialogFooterClass,
+  softDialogHeaderClass,
+  softDialogTitleClass,
+  softLabelClass,
+} from '@/components/ui/soft-styles';
 import { plantHistoryApi, UpdatePlantHistoryDto, PlantHistory, getPlantHistoryPhotoUrl } from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -139,68 +148,49 @@ export function EditHistoryModal({
     }
   };
 
+  const canSubmit = !!comment.trim() || existingPhotos.length > 0 || newPhotos.length > 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-primary" />
-            {t('title')}
-          </DialogTitle>
+      <DialogContent className={softDialogContentClass} aria-describedby={undefined} onOpenAutoFocus={(e) => e.preventDefault()}>
+        <DialogHeader className={softDialogHeaderClass}>
+          <DialogTitle className={softDialogTitleClass}>{t('title')}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-          <div className="grid gap-2">
-            <Label htmlFor="date">{t('dateLabel')}</Label>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid min-w-0 gap-2">
+            <Label htmlFor="date" className={softLabelClass}>{t('dateLabel')}</Label>
             <DatePicker
               date={date}
               onDateChange={setDate}
               placeholder={t('datePlaceholder')}
               disabledMatcher={disableFutureDates}
+              className={cn(comboboxSoftTriggerClass, 'justify-start gap-2 [&_svg]:mr-0 [&_svg]:text-muted-foreground')}
             />
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="comment">{t('commentLabel')}</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="comment" className={softLabelClass}>{t('commentLabel')}</Label>
+              <span className={cn('text-xs tabular-nums', comment.length >= 600 ? 'text-destructive' : 'text-muted-foreground')}>
+                {comment.length}/600
+              </span>
+            </div>
             <Textarea
               id="comment"
+              variant="soft"
               placeholder={t('commentPlaceholder')}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              rows={4}
+              rows={3}
             />
-            <p className={`text-xs text-right ${comment.length >= 600 ? 'text-destructive' : 'text-muted-foreground'}`}>
-              {comment.length}/600{comment.length >= 600 && ` — ${t('commentMaxLength')}`}
-            </p>
           </div>
 
-          {existingPhotos.length > 0 && (
-            <div className="grid gap-2">
-              <Label>{t('photosLabel')}</Label>
-              <div className="grid grid-cols-3 gap-3">
-                {existingPhotos.map((photo) => (
-                  <div key={photo} className="relative rounded-xl border-2 border-input overflow-hidden group">
-                    <img
-                      src={getPlantHistoryPhotoUrl(photo)}
-                      alt="Existing"
-                      className="w-full h-32 object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveExistingPhoto(photo)}
-                      className="absolute top-1 right-1 bg-destructive/90 text-destructive-foreground rounded-full p-1 shadow-md hover:bg-destructive hover:scale-110 active:scale-95 transition-all"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="grid gap-2">
-            <Label htmlFor="photos">{t('photosLabel')}</Label>
+            <Label className={softLabelClass}>{t('photosLabel')}</Label>
+            {/* Saved photos and new ones live in one row of tiles (max 3 in total) */}
             <MultiFileInput
+              variant="soft"
               id="photos"
               accept="image/*"
               onFilesChange={handleNewPhotosChange}
@@ -211,21 +201,29 @@ export function EditHistoryModal({
               acceptedFormats={['JPG', 'PNG', 'GIF', 'WebP', 'HEIC']}
               maxFiles={3 - existingPhotos.length}
               disableDateDetection={true}
+              leadingTiles={existingPhotos.map((photo) => (
+                <div key={photo} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+                  <img src={getPlantHistoryPhotoUrl(photo)} alt="" className="h-full w-full object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveExistingPhoto(photo)}
+                    aria-label={t('buttons.deletePhoto')}
+                    className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
             />
           </div>
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isSubmitting}
-            >
-              {t('buttons.cancel')}
-            </Button>
+          <DialogFooter className={softDialogFooterClass}>
             <Button
               type="submit"
-              disabled={isSubmitting || (!comment.trim() && existingPhotos.length === 0 && newPhotos.length === 0)}
+              variant={canSubmit ? 'flat' : 'flat-muted'}
+              size="field"
+              disabled={isSubmitting || !canSubmit}
+              className={cn('w-full', !canSubmit && 'disabled:opacity-100')}
             >
               {isSubmitting ? t('buttons.saving') : t('buttons.save')}
             </Button>

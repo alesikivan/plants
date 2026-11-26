@@ -385,7 +385,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={handleBioEdit}
-            className="group flex w-full items-start gap-3 rounded-xl bg-muted/60 px-4 py-3.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+            className="group flex w-full items-start gap-3 rounded-xl bg-surface px-4 py-3.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/10"
           >
             <span className={cn('min-w-0 flex-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed', !user.bio && 'text-muted-foreground')}>
               {user.bio || t('bio.placeholder')}
@@ -551,7 +551,7 @@ export default function ProfilePage() {
 
           {/* Admin panel — on phones there is no other entry point */}
           {user.role === 'admin' && (
-            <Link href="/admin/info" className="flex items-center gap-3 px-4 py-3.5 text-[15px] transition-colors hover:bg-muted md:hidden dark:hover:bg-white/[0.04]">
+            <Link href="/admin/info" className="flex items-center gap-3 px-4 py-3.5 text-[15px] transition-colors hover:bg-surface-hover md:hidden">
               <Settings className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
               <span className="flex-1">{t('admin.link')}</span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -561,7 +561,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-destructive transition-colors hover:bg-muted dark:hover:bg-white/[0.04]"
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-destructive transition-colors hover:bg-surface-hover"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} />
             {t('logout.button')}

@@ -149,7 +149,7 @@ export default async function HomePage({
       {/* Community */}
       <section className="px-5 pb-20 sm:pb-28">
         <Reveal className="mx-auto max-w-5xl">
-          <div className="grid gap-10 rounded-3xl bg-muted/60 p-8 sm:p-12 lg:grid-cols-2 lg:gap-16 dark:bg-white/[0.04]">
+          <div className="grid gap-10 rounded-3xl bg-surface p-8 sm:p-12 lg:grid-cols-2 lg:gap-16">
             <div className="space-y-4">
               <h2 className={sectionTitleClass}>{t('community.title')}</h2>
               <p className="text-[15px] leading-relaxed text-muted-foreground">{t('community.description')}</p>

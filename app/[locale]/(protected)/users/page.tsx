@@ -184,7 +184,7 @@ export default function UsersPage() {
               key={user.id}
               href={`/profile/${user.id}`}
               onClick={() => trackEvent('user_profile_visited', { from: 'users_page' })}
-              className="group flex items-center gap-3 rounded-xl bg-muted/60 px-3.5 py-3 transition-colors hover:bg-muted dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
+              className="group flex items-center gap-3 rounded-xl bg-surface px-3.5 py-3 transition-colors hover:bg-surface-hover"
             >
               {/* Brand-tinted circle so avatars don't melt into the gray row */}
               <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/15 dark:bg-primary/20">

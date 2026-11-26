@@ -56,7 +56,7 @@ export function AddSocialLinkDialog({ existingTypes, onAdd }: AddSocialLinkDialo
       <button
         type="button"
         onClick={() => { if (availableTypes.length === 1) setType(availableTypes[0]); setIsOpen(true); }}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-foreground/80 transition-colors hover:bg-muted hover:text-foreground dark:hover:bg-white/[0.04]"
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-foreground/80 transition-colors hover:bg-surface-hover hover:text-foreground"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background dark:bg-white/[0.08]">
           <Plus className="h-4 w-4" />

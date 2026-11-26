@@ -104,10 +104,10 @@ export function StatTile({ value, label, onClick, href, icon: Icon, className }:
       <span className="mt-0.5 truncate text-[13px] text-muted-foreground">{label}</span>
     </>
   );
-  const base = cn('flex min-w-0 flex-col items-center justify-center rounded-xl bg-muted/60 px-2 py-3 dark:bg-white/[0.04]', className);
+  const base = cn('flex min-w-0 flex-col items-center justify-center rounded-xl bg-surface px-2 py-3', className);
   const interactive = cn(
     base,
-    'select-none transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/10 dark:hover:bg-white/[0.08]',
+    'select-none transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/10',
   );
   if (href) return <Link href={href} className={interactive}>{content}</Link>;
   if (onClick) return <button type="button" onClick={onClick} className={interactive}>{content}</button>;
