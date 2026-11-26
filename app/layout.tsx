@@ -2,14 +2,16 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
 import { Providers } from './providers';
-import { Source_Serif_4 } from 'next/font/google';
+import { Golos_Text } from 'next/font/google';
 import Script from 'next/script';
 import { APP_NAME, APP_URL } from '@/lib/seo';
 
 // Serif for display headings (redesign); exposed as the `font-serif` Tailwind family
-const serif = Source_Serif_4({
+// TRIAL: Golos Text (ParaType, open-source, Yandex-like) for display headings.
+// Previous option kept for reference: PT_Serif weights 400/700.
+const serif = Golos_Text({
   subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-serif',
 });

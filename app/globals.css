@@ -190,3 +190,9 @@
   background-size: 100% auto;
   backdrop-filter: blur(4px);
 }
+/* TRIAL (sans headings): medium weight, slightly tighter tracking.
+   `html` prefix outranks the font-normal utility used on headings. */
+html .font-serif {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}

@@ -10,7 +10,9 @@ const config: Config = {
   theme: {
   	extend: {
   		fontFamily: {
-  			serif: ['var(--font-serif)', 'Georgia', 'serif'],
+  			// TRIAL: headings use the font loaded in app/layout.tsx (Golos Text), then system sans as fallback.
+  			// SF Pro trial was: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', ...]
+  			serif: ['var(--font-serif)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Arial', 'sans-serif'],
   			sans: [
   				'-apple-system',
   				'BlinkMacSystemFont',
