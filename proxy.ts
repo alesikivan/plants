@@ -35,8 +35,10 @@ export function proxy(request: NextRequest) {
   // accessToken expires in 15 min, but refreshToken lives 7 days.
   // If only refreshToken is present, let the request through — the axios
   // interceptor on the client will refresh the access token automatically.
-  const accessToken = request.cookies.get('accessToken');
-  const refreshToken = request.cookies.get('refreshToken');
+  // Must match the backend's AUTH_COOKIE_PREFIX (e.g. "stage_" on staging); empty on prod/local
+  const cookiePrefix = process.env.NEXT_PUBLIC_AUTH_COOKIE_PREFIX || '';
+  const accessToken = request.cookies.get(`${cookiePrefix}accessToken`);
+  const refreshToken = request.cookies.get(`${cookiePrefix}refreshToken`);
   const isAuthenticated = !!accessToken || !!refreshToken;
 
   // If user is NOT authenticated and trying to access protected page
